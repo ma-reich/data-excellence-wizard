@@ -1,0 +1,11 @@
+{
+  "name": "data-excellence-wizard",
+  "version": "1.0.0",
+  "description": "Data Excellence Framework Tourismus Österreich – Wizard mit Login (Render Web Service)",
+  "private": true,
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.js",
+    "hash": "node scripts/hash-password.js"
+  }
+}

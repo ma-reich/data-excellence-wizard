@@ -1,0 +1,1086 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<title>Data Excellence Wizard – Tourismus Österreich</title>
+<style>
+  :root{
+    /* austria.info brand tokens */
+    --red-50:#FFF0F0; --red-100:#FFD6D6; --red-800:#DC0000; --red-900:#BD0000;
+    --blue-800:#28788F; --green-800:#4C7759; --orange-800:#974D30; --purple-800:#654B7B; --yellow-800:#857741;
+    --n-0:#FFFFFF; --n-50:#F7F7F7; --n-100:#EDEDED; --n-200:#E0E0E0; --n-300:#CFCFCF;
+    --n-400:#A8A8A8; --n-500:#757575; --n-700:#4A4A4A; --n-900:#343434;
+    --ok:#4C7759; --warn:#857741;
+    --radius:8px; --radius-lg:12px; --pill:200px;
+    --shadow:0 1px 2px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.06);
+    --shadow-sm:0 1px 2px rgba(0,0,0,.08);
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:var(--font);color:var(--n-900);background:var(--n-50);line-height:1.5;font-size:15px}
+  h1,h2,h3,h4{font-weight:700;line-height:1.2;letter-spacing:-.01em;margin:0}
+  p{margin:0}
+  a{color:var(--red-800)}
+  button{font-family:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+  /* Header */
+  header.app{background:var(--n-0);border-bottom:1px solid var(--n-200);position:sticky;top:0;z-index:50}
+  .hd{display:flex;align-items:center;gap:18px;padding:14px 0}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800}
+  .brand .mark{width:30px;height:30px;border-radius:7px;background:var(--red-800);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
+  .brand small{display:block;font-weight:600;color:var(--n-500);font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+  .brand b{font-size:15px}
+  .hd .spacer{flex:1}
+  .orgbar{display:flex;align-items:center;gap:8px}
+  select,input,textarea{font-family:inherit;font-size:14px;color:var(--n-900);background:#fff;border:1px solid var(--n-300);border-radius:var(--radius);padding:8px 12px;outline:none}
+  select:hover,input:hover,textarea:hover{border-color:var(--n-400)}
+  select:focus,input:focus,textarea:focus{border-color:var(--red-800);box-shadow:0 0 0 3px var(--red-100)}
+  textarea{width:100%;resize:vertical;min-height:64px;line-height:1.45}
+
+  /* Buttons */
+  .btn{display:inline-flex;align-items:center;gap:7px;border:none;cursor:pointer;border-radius:var(--radius);font-weight:700;font-size:14px;padding:9px 16px;transition:.12s;white-space:nowrap}
+  .btn.primary{background:var(--red-800);color:#fff}
+  .btn.primary:hover{background:var(--red-900)}
+  .btn.ghost{background:#fff;color:var(--n-900);border:1px solid var(--n-300)}
+  .btn.ghost:hover{border-color:var(--n-900)}
+  .btn.sm{padding:6px 11px;font-size:13px}
+  .btn.danger{background:#fff;color:var(--red-800);border:1px solid var(--red-100)}
+  .btn.danger:hover{background:var(--red-50)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+
+  /* Tabs */
+  nav.tabs{display:flex;gap:4px;border-top:1px solid var(--n-100)}
+  nav.tabs button{background:none;border:none;cursor:pointer;padding:13px 14px;font-size:14px;font-weight:600;color:var(--n-500);border-bottom:2.5px solid transparent;margin-bottom:-1px}
+  nav.tabs button:hover{color:var(--n-900)}
+  nav.tabs button.active{color:var(--red-800);border-bottom-color:var(--red-800)}
+
+  main{padding:28px 0 80px}
+  .pagehd{margin-bottom:22px}
+  .pagehd h2{font-size:26px}
+  .pagehd .sub{color:var(--n-500);margin-top:5px;max-width:80ch}
+
+  /* Cards */
+  .card{background:#fff;border:1px solid var(--n-200);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm)}
+  .card.pad{padding:22px}
+  .grid{display:grid;gap:16px}
+  .badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:6px;background:var(--n-100);color:var(--n-700)}
+  .badge.red{background:var(--red-50);color:var(--red-900)}
+  .badge.ok{background:#EAF1EC;color:var(--green-800)}
+  .badge.depth{background:var(--n-900);color:#fff}
+  .chip{font-size:12px;font-weight:600;padding:3px 9px;border-radius:200px;border:1px solid var(--n-300);color:var(--n-700);background:#fff}
+
+  /* Stepper */
+  .stepper{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+  .step{flex:1;min-width:150px;background:#fff;border:1px solid var(--n-200);border-radius:var(--radius);padding:12px 14px;cursor:pointer;position:relative;transition:.12s}
+  .step:hover{border-color:var(--n-400)}
+  .step.active{border-color:var(--red-800);box-shadow:0 0 0 2px var(--red-100)}
+  .step .k{font-size:11px;font-weight:800;color:var(--red-800);letter-spacing:.05em}
+  .step .t{font-weight:700;font-size:14px;margin-top:2px}
+  .step .pr{font-size:11px;color:var(--n-500);margin-top:4px}
+  .step .dot{position:absolute;top:12px;right:12px;width:8px;height:8px;border-radius:50%;background:var(--n-200)}
+  .step .dot.done{background:var(--green-800)}
+  .step.locked{opacity:.5}
+
+  .section-intro{background:var(--red-50);border:1px solid var(--red-100);border-radius:var(--radius);padding:14px 16px;color:var(--n-700);font-size:14px;margin-bottom:20px}
+
+  /* Vorschlags-Engine (aus E1/E2 abgeleitet) */
+  .sug-panel{border:1px solid #CFE3DD;background:#F3F8F6;border-radius:var(--radius);padding:14px 16px;margin-bottom:22px}
+  .sug-hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+  .sug-hd b{font-size:14px}
+  .sug-dim{margin:10px 0}
+  .sug-dim > b{font-size:13px}
+  .sug-row{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid #DDEAE5}
+  .sug-tag{flex:0 0 auto;font-size:11px;font-weight:700;color:var(--green-800);background:#E5F0EB;border-radius:6px;padding:3px 8px;margin-top:1px;min-width:64px;text-align:center}
+  .sug-txt{flex:1;font-size:13.5px;line-height:1.4}
+  .sug-why{font-size:11.5px;color:var(--n-500);margin-top:3px;font-style:italic}
+  .sug-row .btn{flex:0 0 auto}
+  .fieldrow{margin-bottom:18px}
+  label.lab{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+  label.lab .hint{font-weight:400;color:var(--n-500);font-size:13px}
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:780px){.twocol{grid-template-columns:1fr}}
+
+  /* Tables */
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th{text-align:left;font-weight:700;color:var(--n-500);font-size:12px;text-transform:uppercase;letter-spacing:.03em;padding:8px 8px;border-bottom:1px solid var(--n-200)}
+  td{padding:6px 8px;border-bottom:1px solid var(--n-100);vertical-align:top}
+  td input,td select{width:100%;padding:6px 8px;font-size:13px}
+  .tbl-scroll{overflow-x:auto}
+
+  /* Asset-Detailkarten (statt breiter Tabelle) */
+  .asset-card{border:1px solid var(--n-200);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px;background:#fff}
+  .asset-card-hd{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+  .asset-num{font-size:12px;font-weight:800;color:var(--n-400);min-width:24px}
+  .asset-name{flex:1;font-size:15.5px;font-weight:700;border:none;border-bottom:2px solid var(--n-200);border-radius:0;padding:6px 2px;background:transparent}
+  .asset-name:focus{box-shadow:none;border-bottom-color:var(--red-800)}
+  .asset-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px}
+  @media(max-width:680px){.asset-fields{grid-template-columns:1fr}}
+  .asset-fields .fieldrow{margin:0}
+  .asset-fields label.lab{font-size:11.5px;font-weight:700;color:var(--n-500);text-transform:uppercase;letter-spacing:.02em;margin-bottom:4px}
+  .asset-fields input,.asset-fields select,.asset-fields textarea{width:100%;font-size:13.5px;padding:8px 10px}
+  .asset-fields .wide{grid-column:1 / -1}
+
+  /* Assessment */
+  .qcard{border:1px solid var(--n-200);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px;background:#fff}
+  .qcard .q{font-weight:600;margin-bottom:10px}
+  .scale{display:flex;gap:6px}
+  .scale button{flex:1;border:1px solid var(--n-300);background:#fff;border-radius:6px;padding:9px 0;cursor:pointer;font-weight:700;color:var(--n-700)}
+  .scale button:hover{border-color:var(--red-800)}
+  .scale button.sel{background:var(--red-800);border-color:var(--red-800);color:#fff}
+  .anchors{display:flex;justify-content:space-between;font-size:11.5px;color:var(--n-500);margin-top:6px;gap:8px}
+  .anchors span{flex:1}
+  .anchors span:nth-child(2){text-align:center}
+  .anchors span:nth-child(3){text-align:right}
+
+  .dimhd{display:flex;align-items:center;gap:10px;margin:26px 0 10px}
+  .dimhd .dch{width:13px;height:13px;border-radius:4px}
+  .dimhd h3{font-size:18px}
+  .maturity-out{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--n-50);border:1px solid var(--n-200);border-radius:var(--radius);padding:12px 16px;margin:8px 0 16px}
+  .mlevel{font-size:30px;font-weight:800;color:var(--red-800);line-height:1}
+  .slider-row{display:flex;align-items:center;gap:12px}
+  input[type=range]{flex:1;accent-color:var(--red-800)}
+
+  /* Spider / viz */
+  .viz-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media(max-width:900px){.viz-grid{grid-template-columns:1fr}}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;margin-top:4px}
+  .legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+  .bar{height:9px;border-radius:5px;background:var(--n-100);overflow:hidden}
+  .bar > i{display:block;height:100%;border-radius:5px}
+
+  .empty{text-align:center;padding:60px 20px;color:var(--n-500)}
+  .empty h3{color:var(--n-900);margin-bottom:8px}
+
+  .kpi{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+  .kpi .card{flex:1;min-width:150px;padding:16px 18px}
+  .kpi .v{font-size:30px;font-weight:800}
+  .kpi .l{color:var(--n-500);font-size:13px;margin-top:2px}
+
+  .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+  .toolbar .spacer{flex:1}
+
+  .note{font-size:12.5px;color:var(--n-500)}
+  .divider{height:1px;background:var(--n-200);margin:22px 0}
+  .addrow{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+  .addrow > div{flex:1;min-width:160px}
+  .pill-tabs{display:inline-flex;background:#fff;border:1px solid var(--n-200);border-radius:200px;padding:4px}
+  .pill-tabs button{border:none;background:none;cursor:pointer;border-radius:200px;padding:7px 16px;font-weight:700;font-size:13px;color:var(--n-500)}
+  .pill-tabs button.active{background:var(--red-800);color:#fff}
+  .removebtn{border:none;background:none;color:var(--red-800);cursor:pointer;font-weight:700;font-size:16px;line-height:1;padding:4px 8px}
+  .flexbtns{display:flex;justify-content:space-between;margin-top:26px;gap:10px}
+  .candidate-tag{display:inline-flex;align-items:center;gap:6px;background:var(--red-50);color:var(--red-900);border-radius:6px;padding:4px 10px;font-size:12px;font-weight:600;margin:2px}
+  details.cfg{border:1px solid var(--n-200);border-radius:var(--radius);margin-bottom:10px;background:#fff}
+  details.cfg summary{cursor:pointer;padding:12px 16px;font-weight:700;list-style:none;display:flex;align-items:center;gap:10px}
+  details.cfg summary::-webkit-details-marker{display:none}
+  details.cfg .body{padding:0 16px 16px}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--n-900);color:#fff;padding:12px 20px;border-radius:var(--radius);box-shadow:var(--shadow);font-size:14px;font-weight:600;z-index:200;opacity:0;transition:.25s;pointer-events:none}
+  .toast.show{opacity:1}
+</style>
+
+<header class="app">
+  <div class="wrap">
+    <div class="hd">
+      <div class="brand">
+        <span class="mark">A</span>
+        <span><small>Austria Tourism · Data Stewards</small><b>Data Excellence Wizard</b></span>
+      </div>
+      <div class="spacer"></div>
+      <div class="orgbar">
+        <select id="orgSelect" onchange="selectOrg(this.value)" title="Organisation wählen"></select>
+        <span id="depthBadge" class="badge depth" style="display:none"></span>
+        <button class="btn ghost sm" onclick="openNewOrg()">+ Organisation</button>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs"></nav>
+  </div>
+</header>
+
+<main><div class="wrap" id="view"></div></main>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================================
+   Data Excellence Wizard — Prototyp
+   Self-contained, konfigurationsgetrieben, beliebig erweiterbar.
+   Trennung: METHODIK-KONFIG (erweiterbar) <-> ORGANISATIONS-DATEN (referenziert per ID)
+   ========================================================================= */
+
+/* ---------- 1. DEFAULT-METHODIK (vom Methodik-Autor, quellentreu) ---------- */
+const DEFAULT_METHODOLOGY = {
+  "meta":{"title":"Data Excellence Framework Tourismus Österreich","version":"1.0","stand":"Mai 2026"},
+  "maturityModel":[
+    {"level":1,"name":"Ad-hoc","characterization":"Aktivitäten finden statt, aber punktuell, personengebunden und ohne Systematik. Wissen liegt in Köpfen."},
+    {"level":2,"name":"Reagierend","characterization":"Erste dokumentierte Prozesse und Rollen, aber nur bei Bedarf aktiviert. Qualität wird wahrgenommen, wenn Probleme auftreten."},
+    {"level":3,"name":"Definiert","characterization":"Prozesse, Rollen und Standards sind dokumentiert und werden gelebt. Aktivitäten sind planbar."},
+    {"level":4,"name":"Gesteuert","characterization":"Aktivitäten werden mit Kennzahlen gesteuert. Qualitätsziele werden gemessen. Abweichungen lösen definierte Reaktionen aus."},
+    {"level":5,"name":"Optimierend","characterization":"Die Organisation lernt systematisch. Prozesse werden kontinuierlich verbessert. Data Excellence ist Teil der Kultur."}
+  ],
+  "levels":[
+    {"id":"E1","name":"Standort","gegenstand":"Ist-Analyse: Datenlandschaft, Rollen, Prozesse, Tools, Governance.","ergebnis":"Strukturiertes Asset Register, Rollenmatrix, Prozess-Inventar, Self-Assessment.","intro":"Erfassen Sie deskriptiv, wo Ihre Organisation heute steht – noch nicht bewertend. Ziel ist eine belastbare Faktenbasis für die Reifegradeinschätzung in Ebene 3."},
+    {"id":"E2","name":"Strategie","gegenstand":"Strategische Ausrichtung: Vision, Mission, Verknüpfung mit Unternehmensstrategie.","ergebnis":"Kurzes Positionspapier mit Vision-Satz, Mission-Absatz und strategischen Bezügen.","intro":"Verorten Sie die Data-Excellence-Arbeit in der übergeordneten Strategie Ihrer Organisation. Halten Sie sich bewusst kurz."},
+    {"id":"E3","name":"Dimensionen","gegenstand":"Die sechs Data-Excellence-Dimensionen mit Reifegrad heute, Zielzustand in 18 Monaten, Hebeln und Hürden.","ergebnis":"Pro Dimension ein ausgefülltes Arbeitsblatt mit Reifegrad, Zielstufe, zwei bis drei Hebeln, zwei bis drei Hürden.","intro":"Bewerten Sie jede der sechs Dimensionen über das Self-Assessment und legen Sie Zielstufe, Hebel und Hürden fest. Alle sechs Dimensionen sind verbindlich, die Detailtiefe darf sich Ihrem Reifegrad anpassen."},
+    {"id":"E4","name":"Maßnahmen","gegenstand":"Konkrete Maßnahmen mit Owner, Zeitraum, Ressourcen und Kennzahlen.","ergebnis":"Priorisierter Maßnahmenplan, getrennt nach internen und gemeinsamen Maßnahmen.","intro":"Leiten Sie aus den Zielzuständen konkrete Maßnahmen ab. Nicht möglichst viele, sondern die richtigen – realistisch sind 8 bis 15 Maßnahmen im 18-Monats-Horizont."},
+    {"id":"E5","name":"Brücke","gegenstand":"Beitrag zum gemeinsamen Plan: Was lohnt gemeinsam? Was bringt Vorbildcharakter?","ergebnis":"Markierte Maßnahmen-Kandidaten für die Phase-2-Synthese und Best-Practice-Hinweise.","intro":"Markieren Sie, welche Elemente Ihrer Strategie Kandidaten für den gemeinsamen Plan sind. Diese Beiträge fließen in den Synthese-Workshop der Data-Stewards-Runde ein."}
+  ],
+  "dimensions":[
+    {"id":"D1","name":"Data Governance","umfasst":"Regeln, Rollen, Verantwortlichkeiten und Entscheidungsstrukturen für den Umgang mit Daten.","leitfragen":["Wer entscheidet was im Umgang mit Daten?","Welche Policies und Regeln sind dokumentiert?","Wie sind Freigabe- und Entscheidungsprozesse geregelt?"],
+      "maturityDescriptors":["Es gibt keine festgelegten Zuständigkeiten; Entscheidungen über Daten werden fallweise und personenabhängig getroffen.","Einzelne Rollen und Regeln existieren auf dem Papier, werden aber nur anlassbezogen aktiviert.","Rollen, Policies und Freigabeprozesse sind dokumentiert und werden im Alltag gelebt.","Governance wird über Kennzahlen gesteuert; Einhaltung von Regeln wird gemessen, Abweichungen lösen definierte Reaktionen aus.","Governance wird kontinuierlich überprüft und weiterentwickelt; Regeln passen sich lernend an neue Anforderungen an."],
+      "assessmentQuestions":[
+        {"q":"Sind Verantwortlichkeiten für zentrale Datenbestände klar zugewiesen?","anchors":{"1":"Niemand fühlt sich eindeutig zuständig.","3":"Für wichtige Bestände sind Verantwortliche benannt.","5":"Für alle relevanten Bestände sind Rollen klar zugewiesen und gelebt."}},
+        {"q":"Existieren dokumentierte Regeln und Policies für den Umgang mit Daten?","anchors":{"1":"Es gibt keine dokumentierten Regeln.","3":"Wesentliche Regeln sind dokumentiert.","5":"Ein konsistentes, gepflegtes Regelwerk liegt vor und wird angewendet."}},
+        {"q":"Sind Entscheidungs- und Freigabeprozesse für Daten geregelt?","anchors":{"1":"Entscheidungen erfolgen ad-hoc.","3":"Für Kernprozesse sind Abläufe definiert.","5":"Entscheidungs- und Freigabewege sind durchgängig definiert und nachvollziehbar."}},
+        {"q":"Gibt es ein Gremium oder eine Funktion, die Data Governance steuert?","anchors":{"1":"Eine solche Funktion existiert nicht.","3":"Eine verantwortliche Funktion ist eingerichtet.","5":"Ein etabliertes Gremium steuert Governance aktiv und regelmäßig."}},
+        {"q":"Wird die Einhaltung von Governance-Regeln überprüft?","anchors":{"1":"Es findet keine Überprüfung statt.","3":"Einhaltung wird gelegentlich kontrolliert.","5":"Einhaltung wird systematisch überprüft und nachgehalten."}},
+        {"q":"Werden Governance-Regeln bei Bedarf überarbeitet und weiterentwickelt?","anchors":{"1":"Regeln werden nicht überarbeitet.","3":"Anpassungen erfolgen anlassbezogen.","5":"Regeln werden in einem geregelten Zyklus überprüft und verbessert."}}
+      ]},
+    {"id":"D2","name":"Data Quality","umfasst":"Systematische Sicherung von Vollständigkeit, Richtigkeit, Aktualität und Konsistenz (ISO 8000).","leitfragen":["Wie messen wir Datenqualität?","Welche Qualitätsziele sind definiert?","Wie werden Mängel erkannt und behoben?"],
+      "maturityDescriptors":["Datenqualität wird nicht gemessen; Fehler fallen zufällig auf und werden einzeln korrigiert.","Qualität wird reaktiv beachtet, wenn Probleme spürbar werden; erste Prüfungen existieren punktuell.","Qualitätsdimensionen sind definiert und werden regelmäßig geprüft; Mängelbehebung ist ein etablierter Prozess.","Qualität wird über Kennzahlen gesteuert; Qualitätsziele sind festgelegt und Abweichungen lösen Maßnahmen aus.","Qualität wird kontinuierlich überwacht und verbessert; Ursachen von Mängeln werden systematisch beseitigt."],
+      "assessmentQuestions":[
+        {"q":"Wird die Vollständigkeit zentraler Datenbestände sichergestellt?","anchors":{"1":"Vollständigkeit wird nicht beachtet.","3":"Vollständigkeit wird bei wichtigen Beständen geprüft.","5":"Vollständigkeit wird systematisch überwacht und gesichert."}},
+        {"q":"Wird die Richtigkeit der Daten überprüft?","anchors":{"1":"Richtigkeit wird nicht kontrolliert.","3":"Stichprobenartige Prüfungen finden statt.","5":"Richtigkeit wird regelbasiert und nachvollziehbar geprüft."}},
+        {"q":"Sind die Daten ausreichend aktuell für ihre Nutzung?","anchors":{"1":"Aktualität ist häufig unklar oder veraltet.","3":"Wichtige Daten werden regelmäßig aktualisiert.","5":"Aktualität ist definiert, überwacht und für alle Nutzungen gewährleistet."}},
+        {"q":"Werden Daten über Systeme hinweg konsistent gehalten?","anchors":{"1":"Widersprüche zwischen Systemen sind häufig.","3":"Wesentliche Inkonsistenzen werden erkannt und bereinigt.","5":"Konsistenz wird systematisch sichergestellt."}},
+        {"q":"Sind messbare Qualitätsziele für Daten definiert?","anchors":{"1":"Es gibt keine Qualitätsziele.","3":"Für Kernbestände bestehen Qualitätsziele.","5":"Qualitätsziele sind definiert, gemessen und nachgehalten."}},
+        {"q":"Gibt es einen geregelten Prozess zur Behebung von Qualitätsmängeln?","anchors":{"1":"Mängel werden nur ad-hoc behoben.","3":"Ein Prozess zur Mängelbehebung existiert.","5":"Mängel werden ursachenbezogen und nachhaltig behoben."}}
+      ]},
+    {"id":"D3","name":"Data Literacy","umfasst":"Fähigkeit der Mitarbeitenden, Daten zu verstehen, zu interpretieren und Entscheidungen abzuleiten.","leitfragen":["Wer hat welchen Kompetenzstand im Umgang mit Daten?","Welche Weiterbildungsangebote bestehen?","Wie verbreitet ist datenbasiertes Arbeiten in der Organisation?"],
+      "maturityDescriptors":["Datenkompetenz hängt an einzelnen Personen; es gibt keine gezielte Förderung.","Erste Schulungen finden anlassbezogen statt, aber ohne durchgängiges Konzept.","Kompetenzanforderungen sind definiert und es bestehen regelmäßige Weiterbildungsangebote.","Kompetenzstände werden erhoben und gezielt entwickelt; der Lernfortschritt wird nachgehalten.","Datenkompetenz wird kontinuierlich ausgebaut und ist breit in der Organisation verankert."],
+      "assessmentQuestions":[
+        {"q":"Verstehen Mitarbeitende die für ihre Arbeit relevanten Daten?","anchors":{"1":"Verständnis ist auf wenige Personen beschränkt.","3":"In den relevanten Bereichen ist Grundverständnis vorhanden.","5":"Datenverständnis ist breit und verlässlich vorhanden."}},
+        {"q":"Können Mitarbeitende Daten eigenständig interpretieren und nutzen?","anchors":{"1":"Interpretation erfolgt nur durch Einzelne.","3":"Viele können gängige Auswertungen selbst nutzen.","5":"Mitarbeitende interpretieren Daten souverän und leiten Entscheidungen ab."}},
+        {"q":"Gibt es Weiterbildungsangebote zum Umgang mit Daten?","anchors":{"1":"Es gibt keine Angebote.","3":"Angebote bestehen und werden genutzt.","5":"Ein strukturiertes Weiterbildungsprogramm ist etabliert."}},
+        {"q":"Ist der Kompetenzstand in der Organisation bekannt?","anchors":{"1":"Der Kompetenzstand ist unbekannt.","3":"Der Stand zentraler Rollen ist bekannt.","5":"Kompetenzstände werden systematisch erhoben."}},
+        {"q":"Werden Entscheidungen im Alltag auf Daten gestützt?","anchors":{"1":"Entscheidungen erfolgen meist ohne Datenbezug.","3":"Wichtige Entscheidungen werden datenbasiert vorbereitet.","5":"Datenbasiertes Entscheiden ist gängige Praxis."}},
+        {"q":"Wird Datenkompetenz aktiv gefördert und weiterentwickelt?","anchors":{"1":"Es gibt keine gezielte Förderung.","3":"Förderung erfolgt für ausgewählte Rollen.","5":"Kompetenzaufbau wird kontinuierlich und breit gefördert."}}
+      ]},
+    {"id":"D4","name":"Architecture & Infrastructure","umfasst":"Technische Grundlagen: Datenmodelle, Schnittstellen, Systeme und Zugriffssicherheit.","leitfragen":["Wie sind die Systeme miteinander verbunden?","Welche technischen Standards gelten?","Wo bestehen Datensilos?"],
+      "maturityDescriptors":["Systeme stehen isoliert nebeneinander; Daten werden manuell übertragen, Silos dominieren.","Erste Schnittstellen existieren, sind aber punktuell und wenig standardisiert.","Systeme sind über definierte Schnittstellen verbunden; technische Standards sind dokumentiert und werden eingehalten.","Architektur und Schnittstellen werden überwacht und gesteuert; Verfügbarkeit und Zugriffe werden gemessen.","Die Architektur wird laufend weiterentwickelt und an neue Anforderungen angepasst; Interoperabilität ist durchgängig gesichert."],
+      "assessmentQuestions":[
+        {"q":"Sind die zentralen Systeme über Schnittstellen verbunden?","anchors":{"1":"Systeme sind weitgehend isoliert.","3":"Wichtige Systeme sind über Schnittstellen verbunden.","5":"Systeme sind durchgängig und verlässlich integriert."}},
+        {"q":"Gelten dokumentierte technische Standards für Daten und Schnittstellen?","anchors":{"1":"Es gibt keine Standards.","3":"Wesentliche Standards sind dokumentiert.","5":"Standards sind durchgängig definiert und werden eingehalten."}},
+        {"q":"Sind Datenmodelle und Strukturen dokumentiert?","anchors":{"1":"Datenmodelle sind nicht dokumentiert.","3":"Kernmodelle sind dokumentiert.","5":"Datenmodelle sind vollständig dokumentiert und gepflegt."}},
+        {"q":"Ist der Zugriff auf Daten technisch geregelt und abgesichert?","anchors":{"1":"Zugriffe sind kaum geregelt.","3":"Zugriffsrechte sind für Kernsysteme geregelt.","5":"Zugriffssicherheit ist durchgängig geregelt und überprüft."}},
+        {"q":"Werden Datensilos erkannt und gezielt abgebaut?","anchors":{"1":"Silos bestehen unbeachtet.","3":"Silos sind bekannt und werden teilweise adressiert.","5":"Silos werden systematisch abgebaut und vermieden."}},
+        {"q":"Wird die technische Architektur geplant weiterentwickelt?","anchors":{"1":"Die Architektur wächst ungeplant.","3":"Es bestehen Pläne zur Weiterentwicklung.","5":"Die Architektur wird strategisch und vorausschauend gesteuert."}}
+      ]},
+    {"id":"D5","name":"Data Culture","umfasst":"Gelebte Haltung zu Daten: Transparenz, Teilen, evidenzbasierte Entscheidungen und Fehlerumgang.","leitfragen":["Werden Entscheidungen datenbasiert getroffen?","Werden Daten geteilt oder eher gehortet?","Wie wird mit Fehlern in Daten umgegangen?"],
+      "maturityDescriptors":["Daten werden eher gehortet als geteilt; Entscheidungen folgen vor allem Erfahrung und Bauchgefühl.","Einzelne Bereiche teilen Daten und nutzen sie für Entscheidungen, aber ohne gemeinsame Haltung.","Transparenz und datenbasiertes Entscheiden sind anerkannte Praxis und in Abläufen verankert.","Die Wirkung datenbasierter Entscheidungen wird beobachtet; offener Umgang mit Fehlern ist etabliert.","Data Excellence ist Teil der Kultur; Teilen, Transparenz und Lernen aus Daten sind selbstverständlich."],
+      "assessmentQuestions":[
+        {"q":"Werden Daten über Bereichsgrenzen hinweg offen geteilt?","anchors":{"1":"Daten werden zurückgehalten.","3":"Daten werden bei Bedarf geteilt.","5":"Offenes Teilen von Daten ist selbstverständlich."}},
+        {"q":"Ist datenbasiertes Entscheiden in der Organisation anerkannt?","anchors":{"1":"Datenbasierte Argumente haben wenig Gewicht.","3":"Daten werden für wichtige Entscheidungen herangezogen.","5":"Datenbasiertes Entscheiden ist gelebter Anspruch."}},
+        {"q":"Herrscht Transparenz über vorhandene Daten und ihre Bedeutung?","anchors":{"1":"Es ist oft unklar, welche Daten es gibt.","3":"Über zentrale Daten besteht Transparenz.","5":"Datenbestände und ihre Bedeutung sind transparent zugänglich."}},
+        {"q":"Wird mit Fehlern in Daten konstruktiv umgegangen?","anchors":{"1":"Fehler werden verschwiegen.","3":"Fehler werden offen benannt und behoben.","5":"Fehler gelten als Lernchance und werden offen bearbeitet."}},
+        {"q":"Trägt die Führungsebene den Wert von Daten aktiv mit?","anchors":{"1":"Daten spielen für die Führung kaum eine Rolle.","3":"Die Führung unterstützt den Datenfokus.","5":"Die Führung treibt den Stellenwert von Daten aktiv voran."}},
+        {"q":"Wird das Arbeiten mit Daten als gemeinsamer Wert gepflegt?","anchors":{"1":"Es gibt keine gemeinsame Haltung zu Daten.","3":"Eine positive Haltung zu Daten ist verbreitet.","5":"Die Datenkultur wird bewusst gepflegt und weiterentwickelt."}}
+      ]},
+    {"id":"D6","name":"Value & Use Cases","umfasst":"Konkrete Wertschöpfung aus Daten: Use Cases, Produkte, Services, Entscheidungsgrundlagen – inkl. KI.","leitfragen":["Welche Use Cases existieren bereits?","Wie wird der Wert aus Daten gemessen?","Welche Potenziale, auch mit KI, zeichnen sich ab?"],
+      "maturityDescriptors":["Daten werden kaum aktiv für Wertschöpfung genutzt; Potenziale bleiben ungenutzt.","Einzelne Use Cases entstehen punktuell, meist getrieben durch einzelne Personen.","Es gibt etablierte Use Cases, die Daten gezielt für Entscheidungen und Services nutzen.","Der Wertbeitrag von Use Cases wird gemessen und in die Steuerung einbezogen.","Neue Use Cases – auch KI-gestützt – werden systematisch identifiziert, erprobt und skaliert."],
+      "assessmentQuestions":[
+        {"q":"Existieren konkrete Use Cases, die aus Daten Nutzen schaffen?","anchors":{"1":"Es gibt keine erkennbaren Use Cases.","3":"Einzelne Use Cases sind im Einsatz.","5":"Eine Reihe wirksamer Use Cases ist etabliert."}},
+        {"q":"Werden Daten gezielt für Produkte oder Services genutzt?","anchors":{"1":"Daten fließen nicht in Angebote ein.","3":"Einzelne Angebote nutzen Daten.","5":"Daten sind fester Bestandteil von Produkten und Services."}},
+        {"q":"Werden wichtige Entscheidungen durch Datenauswertungen gestützt?","anchors":{"1":"Auswertungen spielen kaum eine Rolle.","3":"Zentrale Entscheidungen werden datengestützt.","5":"Datenauswertungen sind feste Entscheidungsgrundlage."}},
+        {"q":"Wird der Wertbeitrag der Datennutzung gemessen?","anchors":{"1":"Der Nutzen wird nicht gemessen.","3":"Der Nutzen einzelner Use Cases wird betrachtet.","5":"Der Wertbeitrag wird systematisch gemessen und nachgehalten."}},
+        {"q":"Werden Potenziale von KI für die Datennutzung erschlossen?","anchors":{"1":"KI spielt keine Rolle.","3":"Erste KI-Anwendungen werden erprobt.","5":"KI-gestützte Anwendungen sind im produktiven Einsatz."}},
+        {"q":"Werden neue Use Cases systematisch identifiziert und umgesetzt?","anchors":{"1":"Neue Use Cases entstehen zufällig.","3":"Use Cases werden anlassbezogen entwickelt.","5":"Use Cases werden systematisch identifiziert und skaliert."}}
+      ]}
+  ],
+  "e1":{
+    "assetRegister":{"minDepth":"minimal","columns":[
+      {"key":"name","label":"Name der Datenquelle","type":"text","core":true},
+      {"key":"systemtyp","label":"Art der Datenquelle","type":"select","options":["Datenbank","Datensammlung","CMS","Trackingtool","Datei (Excel/Word/PDF)","API/Schnittstelle","Sonstiges"]},
+      {"key":"kategorie","label":"Art der Daten","type":"select","core":true,"options":["Marketingdaten","Gastdaten","Georeferenzierte Daten","Partnerdaten / B2B","Statistikdaten","Eventdaten","Bild/Video/Text/Ton","Sonstiges"]},
+      {"key":"beschreibung","label":"Beschreibung der Dateninhalte","type":"textarea","minDepth":"mittel"},
+      {"key":"speicherort","label":"Speicherort / System","type":"text"},
+      {"key":"aktualisierung","label":"Aktualisierung","type":"select","options":["Echtzeit","Täglich","Wöchentlich","Monatlich","Quartalsweise","Jährlich","Anlassbezogen","Unklar"]},
+      {"key":"schnittstellen","label":"Schnittstellen (wohin?)","type":"text","minDepth":"mittel"},
+      {"key":"qualitaet","label":"Qualität (ISO 8000)","type":"select","options":["gut","gemischt","mangelhaft","nicht bekannt"]},
+      {"key":"qualitaetssicherung","label":"Qualitätssicherung?","type":"select","options":["ja, dokumentiert","ja, informell","nein","unklar"],"minDepth":"mittel"},
+      {"key":"datenschutz","label":"DSGVO-relevant","type":"select","core":true,"options":["Personenbezogen (DSGVO)","Teilweise","Kein Personenbezug","Unklar"]}
+    ]},
+    "raci":{"minDepth":"mittel","roles":["Owner","Steward","Custodian","Consumer"],"extra":"formal verankert vs. faktisch gelebt"},
+    "processInventory":{"minDepth":"mittel","columns":[
+      {"key":"prozess","label":"Prozess","type":"text"},
+      {"key":"verantwortlich","label":"Verantwortlich","type":"text"},
+      {"key":"dokumentationsgrad","label":"Dokumentationsgrad","type":"select","options":["dokumentiert","gelebt aber nicht dokumentiert","ad-hoc","nicht vorhanden"]}
+    ]}
+  },
+  "e2":{"prompts":[
+    {"id":"vision","label":"Vision (ein Satz)","frage":"Welche Rolle spielen Daten für Ihre Organisation im Jahr 2030?","template":"Wir sind eine datenkompetente Organisation, die [Zweck] ermöglicht, indem wir [Kernaktivität].","minDepth":"minimal"},
+    {"id":"mission","label":"Mission (ein Absatz)","frage":"Was tun wir konkret, um der Vision näher zu kommen, und welche Wirkung erzeugen wir?","minDepth":"mittel"},
+    {"id":"verknuepfung","label":"Verknüpfung mit der Unternehmensstrategie","frage":"Welche strategischen Ziele werden durch Data Excellence unterstützt? Welche Prozesse sind besonders datenintensiv?","minDepth":"minimal"}
+  ]},
+  "e4":{"fields":[
+    {"key":"titel","label":"Titel","type":"text"},
+    {"key":"dimension","label":"Dimension","type":"dimref"},
+    {"key":"beschreibung","label":"Beschreibung","type":"text"},
+    {"key":"verantwortlich","label":"Verantwortlich","type":"text"},
+    {"key":"zeitraum","label":"Zeitraum","type":"text"},
+    {"key":"erfolgskennzahl","label":"Erfolgskennzahl","type":"text"},
+    {"key":"typ","label":"Typ","type":"select","options":["rein intern","bundesländerübergreifend","mit ÖW","mit ODTA","über ATDS"]}
+  ],"typeOptions":["rein intern","bundesländerübergreifend","mit ÖW","mit ODTA","über ATDS"]},
+  "e5":{"questions":[
+    "Welche unserer Maßnahmen benötigen Mitwirkung anderer LTOs oder der ÖW?",
+    "Welche unserer Ansätze könnten als Vorlage für andere LTOs dienen?",
+    "Wo haben wir blinde Flecken, bei denen wir auf Input aus der Gruppe hoffen?",
+    "Welche Themen eignen sich für die Agenda der ATDS Governance Authority?"
+  ]},
+  "depthProfiles":[
+    {"id":"minimal","name":"Minimal","rank":1,"description":"Schlanke Erhebung – Fokus auf Self-Assessment und wichtigste Maßnahmen. An 1–2 Tagen leistbar."},
+    {"id":"mittel","name":"Mittel","rank":2,"description":"Empfohlener Standard: alle vier Bausteine der Ist-Analyse in angemessener Tiefe, vollständige Dimensions-Arbeitsblätter."},
+    {"id":"vollstaendig","name":"Vollständig","rank":3,"description":"Tiefgehende Erhebung für fortgeschrittene Organisationen, alle Bausteine in voller Breite."}
+  ]
+};
+
+const DIM_COLORS = ['#DC0000','#28788F','#4C7759','#974D30','#654B7B','#857741'];
+
+/* ---------- 2. STATE & PERSISTENZ ---------- */
+let M = null;        // Methodik-Konfig (mutable, erweiterbar)
+let S = null;        // App-State: { orgs:[], currentOrgId, view, step }
+const LS_M = 'dexc_methodology_v1', LS_S = 'dexc_state_v1';
+
+function depthRank(id){ const p=(M.depthProfiles||[]).find(x=>x.id===id); return p?p.rank:1; }
+function blockVisible(orgDepth, minDepth){ return depthRank(orgDepth) >= depthRank(minDepth||'minimal'); }
+/* Asset-Attribut-Katalog: Kern (immer aktiv) + optionale, je Organisation an-/abwählbar */
+function optionalAttrKeys(){ return M.e1.assetRegister.columns.filter(c=>!c.core&&c.key!=='name').map(c=>c.key); }
+function isAttrActive(org,c){ if(c.core||c.key==='name') return true; const a=(org.attributes&&org.attributes.assetRegister&&org.attributes.assetRegister.active)||[]; return a.includes(c.key); }
+function assetColumnsFor(org){ return M.e1.assetRegister.columns.filter(c=>isAttrActive(org,c)); }
+function toggleAssetAttr(key){ const o=currentOrg(); if(!o)return; o.attributes=o.attributes||{}; o.attributes.assetRegister=o.attributes.assetRegister||{active:[]}; const a=o.attributes.assetRegister.active; const ix=a.indexOf(key); if(ix>=0)a.splice(ix,1); else a.push(key); commit(); }
+function dimColor(i){ return DIM_COLORS[i % DIM_COLORS.length]; }
+function uid(){ return 'id'+Math.random().toString(36).slice(2,9); }
+
+function load(){
+  try{ M = JSON.parse(localStorage.getItem(LS_M)) || structuredClone(DEFAULT_METHODOLOGY); }catch(e){ M = structuredClone(DEFAULT_METHODOLOGY); }
+  try{ S = JSON.parse(localStorage.getItem(LS_S)); }catch(e){ S=null; }
+  if(!S){ S = { orgs:[], currentOrgId:null, view:'dashboard', step:'E1' }; seedDemo(); }
+  if(!S.view) S.view='dashboard';
+  if(!S.step) S.step='E1';
+  // Migration: stabile IDs + Attribut-Profil (bestehende Orgs erhalten das volle optionale Set)
+  S.orgs.forEach(o=>{ (o.data.e1.assets||[]).forEach(a=>{ if(!a._id) a._id=uid(); });
+    (o.data.e1.processes||[]).forEach(p=>{ if(!p.assets) p.assets=[]; });
+    if(!o.attributes||!o.attributes.assetRegister) o.attributes={assetRegister:{active:optionalAttrKeys()}}; });
+}
+function save(){ localStorage.setItem(LS_M, JSON.stringify(M)); localStorage.setItem(LS_S, JSON.stringify(S)); }
+
+function blankOrgData(){
+  return { e1:{assets:[],raci:[],processes:[]}, e2:{}, e3:{}, e4:{measures:[]}, e5:{answers:{},candidates:[]} };
+}
+function newOrg(name, depth){
+  return { id:uid(), name:name, depth:depth||'mittel', boundMethodologyVersion:M.meta.version,
+    attributes:{ assetRegister:{ active: optionalAttrKeys() } }, data:blankOrgData() };
+}
+
+/* Demo-Daten, damit Visualisierung/Aggregation sofort etwas zeigen (klar als Beispiel markiert). */
+function seedDemo(){
+  const names=['Beispiel-Organisation A','Beispiel-Organisation B','Beispiel-Organisation C'];
+  const depths=['vollstaendig','mittel','minimal'];
+  const profiles=[ [4,4,3,4,3,3],[3,2,3,2,3,2],[2,1,2,1,2,1] ];
+  names.forEach((nm,oi)=>{
+    const o=newOrg(nm,depths[oi]); o.demo=true;
+    if(oi===2) o.attributes.assetRegister.active=['speicherort','aktualisierung']; // org-spezifisch schlankeres Set
+    M.dimensions.forEach((d,di)=>{
+      const base=profiles[oi][di];
+      const ans={}; d.assessmentQuestions.forEach((q,qi)=>{ ans[qi]=Math.max(1,Math.min(5, base + (qi%3===0?1:0) - (qi%4===0?1:0) )); });
+      o.data.e3[d.id]={ answers:ans, todayOverride:null, target:Math.min(5,base+1), levers:'', hurdles:'' };
+    });
+    o.data.e2={vision:'Wir sind eine datenkompetente Organisation, die fundierte Entscheidungen ermöglicht, indem wir Daten konsequent teilen und nutzen.'};
+    if(oi===0){
+      const a1=uid(),a2=uid();
+      o.data.e1.assets=[
+        {_id:a1,name:'CRM / Gästedatenbank',systemtyp:'Datenbank',kategorie:'Gastdaten',speicherort:'Azure SQL',aktualisierung:'Täglich',qualitaet:'gemischt',datenschutz:'Personenbezogen (DSGVO)'},
+        {_id:a2,name:'Content-Hub (POIs, Touren)',systemtyp:'CMS',kategorie:'Georeferenzierte Daten',speicherort:'Headless CMS',aktualisierung:'Wöchentlich',qualitaet:'gut',datenschutz:'Kein Personenbezug'}
+      ];
+      o.data.e1.raci=[{assetId:a1,Owner:'Leitung Marketing',Steward:'Data Steward',Custodian:'IT-Dienstleister',Consumer:'Kampagnenteam',status:'faktisch gelebt'}];
+      o.data.e1.processes=[{prozess:'Newsletter-Versand',verantwortlich:'CRM-Team',dokumentationsgrad:'gelebt aber nicht dokumentiert',assets:[a1]},{prozess:'Pflege Tourendaten',verantwortlich:'Content-Team',dokumentationsgrad:'dokumentiert',assets:[a2]}];
+    }
+    S.orgs.push(o);
+  });
+  S.currentOrgId=S.orgs[0].id;
+}
+function clearDemo(){
+  S.orgs = S.orgs.filter(o=>!o.demo);
+  if(!S.orgs.find(o=>o.id===S.currentOrgId)) S.currentOrgId = S.orgs[0]?.id || null;
+  save(); render(); toast('Demodaten entfernt');
+}
+
+function currentOrg(){ return S.orgs.find(o=>o.id===S.currentOrgId) || null; }
+
+/* ---------- 3. REIFEGRAD-BERECHNUNG ---------- */
+function dimToday(org, dim){
+  const e = org.data.e3[dim.id];
+  if(!e) return null;
+  if(e.todayOverride!=null) return e.todayOverride;
+  const ans = e.answers||{};
+  const vals = dim.assessmentQuestions.map((_,i)=>ans[i]).filter(v=>typeof v==='number');
+  if(!vals.length) return null;
+  return +(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(2);
+}
+function dimTarget(org,dim){ const e=org.data.e3[dim.id]; return e&&e.target!=null?e.target:null; }
+function stageName(v){ if(v==null) return '–'; const m=M.maturityModel[Math.round(v)-1]; return m?m.name:'–'; }
+
+/* ---------- 4. RENDERING ---------- */
+const TAB_DEFS=[
+  {id:'dashboard',label:'Übersicht'},
+  {id:'erhebung',label:'Erhebung'},
+  {id:'viz',label:'Visualisierung'},
+  {id:'aggregate',label:'Aggregation'},
+  {id:'admin',label:'Konfiguration'}
+];
+
+function renderTabs(){
+  document.getElementById('tabs').innerHTML = TAB_DEFS.map(t=>
+    `<button class="${S.view===t.id?'active':''}" onclick="go('${t.id}')">${t.label}</button>`).join('');
+}
+function renderOrgBar(){
+  const sel=document.getElementById('orgSelect');
+  if(!S.orgs.length){ sel.innerHTML='<option>– keine Organisation –</option>'; }
+  else sel.innerHTML = S.orgs.map(o=>`<option value="${o.id}" ${o.id===S.currentOrgId?'selected':''}>${esc(o.name)}${o.demo?' (Demo)':''}</option>`).join('');
+  const db=document.getElementById('depthBadge'); const o=currentOrg();
+  if(o){ const p=M.depthProfiles.find(p=>p.id===o.depth); db.style.display='inline-flex'; db.textContent='Tiefe: '+(p?p.name:o.depth); }
+  else db.style.display='none';
+}
+
+function go(view){ S.view=view; save(); render(); window.scrollTo(0,0); }
+function selectOrg(id){ S.currentOrgId=id; save(); render(); }
+
+function render(){
+  renderTabs(); renderOrgBar();
+  const v=document.getElementById('view');
+  if(S.view==='admin'){ v.innerHTML=viewAdmin(); return; }
+  if(S.view==='aggregate'){ v.innerHTML=viewAggregate(); return; }
+  if(!S.orgs.length){ v.innerHTML=emptyState(); return; }
+  if(!currentOrg()){ S.currentOrgId=S.orgs[0].id; }
+  if(S.view==='dashboard') v.innerHTML=viewDashboard();
+  else if(S.view==='erhebung') v.innerHTML=viewErhebung();
+  else if(S.view==='viz') v.innerHTML=viewViz();
+}
+
+function emptyState(){
+  return `<div class="empty card pad">
+    <h3>Noch keine Organisation erfasst</h3>
+    <p>Legen Sie eine Organisation an, um mit der Erhebung entlang der fünf Ebenen zu beginnen.</p>
+    <div style="margin-top:18px"><button class="btn primary" onclick="openNewOrg()">+ Erste Organisation anlegen</button></div>
+  </div>`;
+}
+
+/* ----- Übersicht / Dashboard ----- */
+function viewDashboard(){
+  const o=currentOrg();
+  const dims=M.dimensions;
+  const todays=dims.map(d=>dimToday(o,d)).filter(v=>v!=null);
+  const avg=todays.length?(todays.reduce((a,b)=>a+b,0)/todays.length).toFixed(1):'–';
+  const measures=o.data.e4.measures.length;
+  const cands=o.data.e5.candidates.length;
+  const completion=levelCompletion(o);
+  return `<div class="pagehd"><h2>${esc(o.name)}</h2>
+    <div class="sub">${o.demo?'<span class="badge">Demo-Organisation – Beispieldaten</span> ':''}Reifegrad-Übersicht und Fortschritt der Erhebung entlang der fünf Ebenen.</div></div>
+  <div class="kpi">
+    <div class="card"><div class="v">${avg}</div><div class="l">Ø Reifegrad heute (1–5)</div></div>
+    <div class="card"><div class="v">${todays.length}/${dims.length}</div><div class="l">Dimensionen bewertet</div></div>
+    <div class="card"><div class="v">${measures}</div><div class="l">Maßnahmen</div></div>
+    <div class="card"><div class="v">${cands}</div><div class="l">Kandidaten gem. Plan</div></div>
+  </div>
+  <div class="card pad" style="margin-bottom:16px">
+    <h3 style="margin-bottom:12px">Fortschritt der fünf Ebenen</h3>
+    ${M.levels.map(l=>{
+      const c=completion[l.id]||0;
+      return `<div style="display:flex;align-items:center;gap:12px;margin:10px 0">
+        <span class="badge red" style="min-width:34px;justify-content:center">${l.id}</span>
+        <b style="min-width:110px">${esc(l.name)}</b>
+        <div class="bar" style="flex:1"><i style="width:${c}%;background:${c>=100?'var(--green-800)':'var(--red-800)'}"></i></div>
+        <span class="note" style="min-width:42px;text-align:right">${c}%</span>
+        <button class="btn ghost sm" onclick="goStep('${l.id}')">öffnen</button>
+      </div>`;
+    }).join('')}
+  </div>
+  <div class="card pad">
+    <h3 style="margin-bottom:6px">Reifegradprofil</h3>
+    <div class="note" style="margin-bottom:10px">heute vs. Ziel in 18 Monaten</div>
+    ${spiderSVG([{label:'heute',color:'#DC0000',values:dims.map(d=>dimToday(o,d))},{label:'Ziel',color:'#28788F',values:dims.map(d=>dimTarget(o,d)),dashed:true}], dims.map(d=>d.id))}
+    <div class="legend"><span><i style="background:#DC0000"></i>heute</span><span><i style="background:#28788F"></i>Ziel (18 Mon.)</span></div>
+  </div>`;
+}
+function levelCompletion(o){
+  const r={};
+  // E1
+  let e1=0; if(o.data.e1.assets.length) e1+=blockVisible(o.depth,'mittel')?40:100;
+  if(blockVisible(o.depth,'mittel')){ if(o.data.e1.raci.length)e1+=30; if(o.data.e1.processes.length)e1+=30; }
+  r.E1=Math.min(100,e1);
+  // E2
+  const p=M.e2.prompts.filter(p=>blockVisible(o.depth,p.minDepth));
+  const f=p.filter(pr=>(o.data.e2[pr.id]||'').trim()).length; r.E2=p.length?Math.round(f/p.length*100):0;
+  // E3
+  const done=M.dimensions.filter(d=>dimToday(o,d)!=null).length; r.E3=Math.round(done/M.dimensions.length*100);
+  // E4
+  r.E4=o.data.e4.measures.length?100:0;
+  // E5
+  const ans=Object.values(o.data.e5.answers||{}).filter(x=>(x||'').trim()).length; r.E5=Math.round(ans/M.e5.questions.length*100);
+  return r;
+}
+
+/* ----- Vorschlags-Engine: leitet aus E1 (Ist-Analyse) und E2 (Strategie) Vorschläge für E3/E4/E5 ab.
+   Rein regelbasiert/offline. Jeder Vorschlag nennt seine Herkunft ("why"). Nichts wird automatisch
+   übernommen — der/die Nutzer:in prüft und übernimmt per Klick (Human-in-the-Loop). ----- */
+function deriveSuggestions(o){
+  const A=o.data.e1.assets||[], R=o.data.e1.raci||[], P=o.data.e1.processes||[], e2=o.data.e2||{};
+  const list=[]; let n=0; const add=s=>{ s.id='s'+(n++); list.push(s); };
+  const nm=a=>a.name||'(unbenannt)';
+  const dimName=id=>{const d=M.dimensions.find(x=>x.id===id); return d?d.id+' '+d.name:id;};
+  // Signale aus E1
+  const raciIds=new Set(R.map(r=>r.assetId).filter(Boolean));
+  const assetsNoRaci=A.filter(a=>!raciIds.has(a._id));
+  const informal=R.filter(r=>r.status==='faktisch gelebt'||r.status==='unklar');
+  const procWeak=P.filter(p=>['ad-hoc','nicht vorhanden','gelebt aber nicht dokumentiert'].includes(p.dokumentationsgrad));
+  const qualBad=A.filter(a=>a.qualitaet==='mangelhaft'||a.qualitaet==='gemischt');
+  const qualUnknown=A.filter(a=>!a.qualitaet||a.qualitaet==='nicht bekannt');
+  const noQS=A.filter(a=>!a.qualitaetssicherung||a.qualitaetssicherung==='nein'||a.qualitaetssicherung==='unklar');
+  const dsgvo=A.filter(a=>a.datenschutz&&(a.datenschutz.indexOf('Personenbezogen')===0||a.datenschutz==='Teilweise'));
+  const noIfc=A.filter(a=>!(a.schnittstellen&&String(a.schnittstellen).trim()));
+  const vtxt=((e2.vision||'')+' '+(e2.mission||'')+' '+(e2.verknuepfung||'')).toLowerCase();
+  const kw=(...w)=>w.some(x=>vtxt.includes(x));
+  const ownerOf=a=>{const r=R.find(r=>r.assetId===a._id); return r&&r.Owner?r.Owner:'';};
+
+  // ===== E3: Hebel / Hürden / Reifegrad-Hinweis je Dimension =====
+  if(A.length&&assetsNoRaci.length) add({area:'e3',dimId:'D1',kind:'e3-huerde',text:`Für ${assetsNoRaci.length} von ${A.length} Datenbeständen sind keine RACI-Rollen erfasst.`,why:'aus E1 · Rollenmatrix'});
+  if(informal.length) add({area:'e3',dimId:'D1',kind:'e3-huerde',text:'Rollen überwiegend nur faktisch gelebt, nicht formal verankert.',why:'aus E1 · RACI-Status'});
+  if(A.length&&R.length<A.length) add({area:'e3',dimId:'D1',kind:'e3-hebel',text:'Verantwortlichkeiten (Owner/Steward) für zentrale Datenbestände verbindlich zuweisen.',why:'aus E1 · Rollenmatrix'});
+  if(procWeak.length) add({area:'e3',dimId:'D1',kind:'e3-huerde',text:`${procWeak.length} Schlüsselprozess(e) laufen ad-hoc oder undokumentiert.`,why:'aus E1 · Prozess-Inventar'});
+  if((R.length===0&&A.length)||(P.length&&procWeak.length===P.length)) add({area:'e3',dimId:'D1',kind:'e3-reifegrad',value:2,text:'Reifegrad heute ≈ 2 (Reagierend) – kaum formale Rollen/Prozesse.',why:'aus E1'});
+  if(qualBad.length) add({area:'e3',dimId:'D2',kind:'e3-huerde',text:`Qualität bei ${qualBad.length} Bestand/Beständen als mangelhaft/gemischt eingestuft (z.B. ${nm(qualBad[0])}).`,why:'aus E1 · Asset Register'});
+  if(noQS.length&&A.length) add({area:'e3',dimId:'D2',kind:'e3-huerde',text:`Keine/informelle Qualitätssicherung bei ${noQS.length} von ${A.length} Beständen.`,why:'aus E1 · Asset Register'});
+  if(noQS.length) add({area:'e3',dimId:'D2',kind:'e3-hebel',text:'Qualitätsziele definieren und QS-Routine für Kernbestände etablieren.',why:'aus E1'});
+  if(qualUnknown.length&&A.length) add({area:'e3',dimId:'D2',kind:'e3-huerde',text:`Bei ${qualUnknown.length} Beständen ist die Qualität nicht bekannt (wird nicht gemessen).`,why:'aus E1'});
+  if(A.length&&(qualBad.length+noQS.length)>=Math.ceil(A.length/2)) add({area:'e3',dimId:'D2',kind:'e3-reifegrad',value:2,text:'Reifegrad heute ≈ 2 – Qualität überwiegend ungesichert.',why:'aus E1'});
+  if(A.length>=2&&noIfc.length) add({area:'e3',dimId:'D4',kind:'e3-huerde',text:`${noIfc.length} Datenbestand/Bestände ohne erfasste Schnittstellen → Silo-Risiko.`,why:'aus E1 · Schnittstellen'});
+  if(noIfc.length) add({area:'e3',dimId:'D4',kind:'e3-hebel',text:'Integration/Schnittstellen zwischen Kernsystemen schaffen, Silos abbauen.',why:'aus E1'});
+  if(procWeak.length||informal.length) add({area:'e3',dimId:'D5',kind:'e3-huerde',text:'Prozesse/Rollen eher informell gelebt – deutet auf entwicklungsfähige Datenkultur.',why:'aus E1'});
+  if(kw('ki','künstliche','use case','use-case','wert','datenbasiert','entscheidung','personalis')) add({area:'e3',dimId:'D6',kind:'e3-hebel',text:'In E2 genannte Wert-/KI-Ambition in konkrete Use Cases übersetzen.',why:'aus E2 · Vision/Mission'});
+  const valCats=[...new Set(A.filter(a=>['Marketingdaten','Gastdaten','Web- & Tracking-Daten'].includes(a.kategorie)).map(a=>a.kategorie))];
+  if(valCats.length) add({area:'e3',dimId:'D6',kind:'e3-hebel',text:`Vorhandene ${valCats.join('/')} für datenbasierte Use Cases nutzen.`,why:'aus E1 · Datenkategorien'});
+
+  // ===== E4: Maßnahmen-Vorschläge =====
+  if(noQS.length||qualBad.length){ const t=qualBad[0]||noQS[0]; add({area:'e4',kind:'e4-measure',measure:{titel:'Qualitätssicherung für Kerndatenbestände etablieren',dimension:dimName('D2'),beschreibung:`QS-Routine und Qualitätsziele${t?` (Start: ${nm(t)})`:''} einführen; Messung von Vollständigkeit, Richtigkeit, Aktualität, Konsistenz.`,verantwortlich:t?ownerOf(t):'',typ:'rein intern'},why:'aus E1 · Qualität/QS'}); }
+  if(assetsNoRaci.length||informal.length) add({area:'e4',kind:'e4-measure',measure:{titel:'RACI-Rollen für zentrale Datenbestände formal verankern',dimension:dimName('D1'),beschreibung:'Owner/Steward/Custodian/Consumer je Kernbestand zuweisen und in einer Governance-Policy dokumentieren.',typ:'rein intern'},why:'aus E1 · Rollenmatrix'});
+  procWeak.slice(0,2).forEach(p=>{ if(p.prozess) add({area:'e4',kind:'e4-measure',measure:{titel:`Prozess „${p.prozess}" dokumentieren`,dimension:dimName('D1'),beschreibung:`Den derzeit ${p.dokumentationsgrad||'ad-hoc'} ablaufenden Prozess beschreiben und Verantwortliche festlegen.`,verantwortlich:p.verantwortlich||'',typ:'rein intern'},why:'aus E1 · Prozess-Inventar'}); });
+  if(A.length>=2&&noIfc.length) add({area:'e4',kind:'e4-measure',measure:{titel:'Schnittstellen zwischen Kernsystemen schaffen',dimension:dimName('D4'),beschreibung:`Datenflüsse zwischen bisher isolierten Systemen (z.B. ${nm(noIfc[0])}) über definierte Schnittstellen verbinden.`,typ:'rein intern'},why:'aus E1 · Schnittstellen'});
+  if(dsgvo.length) add({area:'e4',kind:'e4-measure',measure:{titel:'Datenschutz-Verantwortung für personenbezogene Bestände klären',dimension:dimName('D1'),beschreibung:`Für ${dsgvo.length} DSGVO-relevante(n) Bestand/Bestände Verantwortlichkeit und Rechtsgrundlage dokumentieren.`,typ:'rein intern'},why:'aus E1 · Datenschutz'});
+  if(kw('ki','use case','use-case','wert','datenbasiert')) add({area:'e4',kind:'e4-measure',measure:{titel:'Pilot-Use-Case aus der Datenstrategie umsetzen',dimension:dimName('D6'),beschreibung:'Eine in E2 genannte Wert-/KI-Idee als konkreten Pilot-Use-Case definieren und den Nutzen messen.',typ:'rein intern'},why:'aus E2 · Strategie'});
+
+  // ===== E5: Brücke zum gemeinsamen Plan =====
+  if(qualBad.length||noQS.length) add({area:'e5',qIndex:0,kind:'e5',text:'Gemeinsamer Qualitätsscore / abgestimmter QS-Standard mit ÖW/ODTA (Qualität ist ein org-übergreifendes Thema).',why:'aus E1 · Qualität'});
+  if(noIfc.length||A.length>=2) add({area:'e5',qIndex:3,kind:'e5',text:'Gemeinsame Schnittstellen- und semantische Standards für die Agenda der ATDS Governance Authority.',why:'aus E1 · Architektur'});
+  const strongQS=A.filter(a=>a.qualitaetssicherung==='ja, dokumentiert');
+  const formal=R.filter(r=>r.status==='formal verankert');
+  if(strongQS.length) add({area:'e5',qIndex:1,kind:'e5',text:`Dokumentierte Qualitätssicherung (z.B. bei ${nm(strongQS[0])}) könnte als Vorlage für andere LTOs dienen.`,why:'aus E1 · QS'});
+  else if(formal.length) add({area:'e5',qIndex:1,kind:'e5',text:'Formal verankerte Rollen könnten als Governance-Vorlage für andere LTOs dienen.',why:'aus E1 · RACI'});
+  add({area:'e5',qIndex:2,kind:'e5',text:'Data Literacy (D3) lässt sich aus E1/E2 kaum ableiten – möglicher blinder Fleck; Input aus der Gruppe sinnvoll.',why:'kein E1/E2-Signal für D3'});
+
+  return list;
+}
+function appendLine(existing,add){ existing=(existing||'').trim(); if(!existing) return add; if(existing.includes(add)) return existing; return existing+'\n'+add; }
+function sugRow(s){
+  let label='',txt='';
+  if(s.kind==='e3-hebel'){label='Hebel';txt=s.text;}
+  else if(s.kind==='e3-huerde'){label='Hürde';txt=s.text;}
+  else if(s.kind==='e3-reifegrad'){label='Reifegrad';txt=s.text;}
+  else if(s.kind==='e4-measure'){label='Maßnahme';txt=s.measure.titel+' · '+s.measure.dimension;}
+  else if(s.kind==='e5'){label='Frage '+(s.qIndex+1);txt=s.text;}
+  return `<div class="sug-row"><span class="sug-tag">${label}</span><div class="sug-txt">${esc(txt)}<div class="sug-why">${esc(s.why)}</div></div><button class="btn ghost sm" onclick="applySug('${s.id}')">übernehmen</button></div>`;
+}
+function sugPanel(area){
+  const items=(window.__sug||[]).filter(s=>s.area===area);
+  if(!items.length) return `<div class="sug-panel"><div class="sug-hd"><b>💡 Vorschläge aus E1 &amp; E2</b></div><div class="note">Noch nicht genug in Ebene 1 &amp; 2 erfasst. Befüllen Sie Asset Register, Rollen, Prozesse und die Strategie, dann werden hier Vorschläge abgeleitet.</div></div>`;
+  let inner='';
+  if(area==='e3'){
+    const byDim={}; items.forEach(s=>{(byDim[s.dimId]=byDim[s.dimId]||[]).push(s);});
+    inner=Object.keys(byDim).map(did=>{const d=M.dimensions.find(x=>x.id===did)||{id:did,name:''};
+      return `<div class="sug-dim"><b>${esc(d.id+' '+d.name)}</b>${byDim[did].map(sugRow).join('')}</div>`;}).join('');
+  } else inner=items.map(sugRow).join('');
+  return `<div class="sug-panel"><div class="sug-hd"><b>💡 Vorschläge aus E1 &amp; E2</b><span class="note">abgeleitet aus Ihrer Ist-Analyse – prüfen &amp; übernehmen</span></div>${inner}</div>`;
+}
+function applySug(id){
+  const s=(window.__sug||[]).find(x=>x.id===id); if(!s)return; const o=currentOrg();
+  if(s.kind==='e3-hebel'){ const e=ensureE3(s.dimId); e.levers=appendLine(e.levers,s.text); }
+  else if(s.kind==='e3-huerde'){ const e=ensureE3(s.dimId); e.hurdles=appendLine(e.hurdles,s.text); }
+  else if(s.kind==='e3-reifegrad'){ const e=ensureE3(s.dimId); e.todayOverride=s.value; }
+  else if(s.kind==='e4-measure'){ o.data.e4.measures.push(Object.assign({},s.measure)); }
+  else if(s.kind==='e5'){ o.data.e5.answers[s.qIndex]=appendLine(o.data.e5.answers[s.qIndex],s.text); }
+  commit(); toast('Vorschlag übernommen');
+}
+
+/* ----- Erhebung (Wizard) ----- */
+function goStep(id){ S.view='erhebung'; S.step=id; save(); render(); window.scrollTo(0,0); }
+function viewErhebung(){
+  const o=currentOrg(); window.__sug=deriveSuggestions(o); const comp=levelCompletion(o);
+  const steps=M.levels.map(l=>`
+    <div class="step ${S.step===l.id?'active':''}" onclick="goStep('${l.id}')">
+      <span class="dot ${comp[l.id]>=100?'done':''}"></span>
+      <div class="k">${l.id}</div><div class="t">${esc(l.name)}</div>
+      <div class="pr">${comp[l.id]||0}% erfasst</div>
+    </div>`).join('');
+  let body='';
+  if(S.step==='E1') body=stepE1(o);
+  else if(S.step==='E2') body=stepE2(o);
+  else if(S.step==='E3') body=stepE3(o);
+  else if(S.step==='E4') body=stepE4(o);
+  else if(S.step==='E5') body=stepE5(o);
+  const idx=M.levels.findIndex(l=>l.id===S.step);
+  const prev=M.levels[idx-1], next=M.levels[idx+1];
+  return `<div class="pagehd"><h2>Erhebung · ${esc(o.name)}</h2></div>
+    <div class="stepper">${steps}</div>
+    <div>${body}</div>
+    <div class="flexbtns">
+      <div>${prev?`<button class="btn ghost" onclick="goStep('${prev.id}')">← ${prev.id} ${esc(prev.name)}</button>`:''}</div>
+      <div>${next?`<button class="btn primary" onclick="goStep('${next.id}')">${next.id} ${esc(next.name)} →</button>`:`<button class="btn primary" onclick="go('viz')">Zur Visualisierung →</button>`}</div>
+    </div>`;
+}
+
+function levelIntro(id){ const l=M.levels.find(l=>l.id===id); return `<div class="section-intro"><b>${l.id} · ${esc(l.name)}.</b> ${esc(l.intro)}</div>`; }
+
+/* E1 — Ist-Analyse */
+function stepE1(o){
+  let h=levelIntro('E1');
+  // Asset Register
+  h+=`<div class="card pad" style="margin-bottom:16px"><h3 style="margin-bottom:4px">Asset Register</h3>
+    <div class="note" style="margin-bottom:12px">Tabellarisches Inventar der Datenbestände. Rollen und Prozesse (unten) verknüpfen sich mit diesen Einträgen. <a href="#" onclick="go('admin');return false">Attribute/Spalten anpassen</a></div>${assetTable(o)}
+    <button class="btn ghost sm" style="margin-top:10px" onclick="addAsset()">+ Datenbestand</button></div>`;
+  // RACI (mittel+)
+  if(blockVisible(o.depth,'mittel')){
+    h+=`<div class="card pad" style="margin-bottom:16px"><h3 style="margin-bottom:4px">Rollenmatrix (RACI)</h3>
+      <div class="note" style="margin-bottom:12px">Wählen Sie je Zeile einen <b>Datenbestand</b> aus dem Asset Register und halten Sie fest, wer ${M.e1.raci.roles.join(', ')} ist – und ob die Rollen formal verankert oder faktisch gelebt sind.</div>${raciTable(o)}
+      <button class="btn ghost sm" style="margin-top:10px" onclick="addRaci()">+ Eintrag</button></div>`;
+    h+=`<div class="card pad" style="margin-bottom:16px"><h3 style="margin-bottom:4px">Prozess-Inventar</h3>
+      <div class="note" style="margin-bottom:12px">Wichtigste datenbezogene Prozesse mit Dokumentationsgrad – und den <b>verknüpften Datenbeständen</b> (anklickbar auswählbar).</div>${processTable(o)}
+      <button class="btn ghost sm" style="margin-top:10px" onclick="addProcess()">+ Prozess</button></div>`;
+  } else {
+    h+=`<div class="note" style="margin:8px 0 4px">Rollenmatrix &amp; Prozess-Inventar sind in der Tiefe „Minimal" ausgeblendet. <a href="#" onclick="go('admin');return false">Tiefe ändern</a> für mehr Bausteine.</div>`;
+  }
+  h+=`<div class="card pad"><h3 style="margin-bottom:4px">Self-Assessment</h3>
+    <div class="note">Das Self-Assessment der sechs Dimensionen erfolgt direkt in <b>Ebene 3</b> und speist dort die Reifegradeinschätzung.</div>
+    <button class="btn ghost sm" style="margin-top:10px" onclick="goStep('E3')">→ Zum Self-Assessment (E3)</button></div>`;
+  return h;
+}
+function assetTable(o){
+  const cols=assetColumnsFor(o);
+  if(!o.data.e1.assets.length) return `<div class="note">Noch keine Datenbestände erfasst.</div>`;
+  const nameCol=cols.find(c=>c.key==='name')||{label:'Name der Datenquelle'};
+  return o.data.e1.assets.map((row,ri)=>{
+    const fields=cols.filter(c=>c.key!=='name' && blockVisible(o.depth,c.minDepth)).map(c=>
+      `<div class="fieldrow ${c.type==='textarea'?'wide':''}"><label class="lab">${esc(c.label)}</label>${cellInput(c,row[c.key]||'',`updateAsset(${ri},'${c.key}',this.value)`)}</div>`).join('');
+    return `<div class="asset-card">
+      <div class="asset-card-hd"><span class="asset-num">#${ri+1}</span>
+        <input class="asset-name" value="${esc(row.name||'')}" placeholder="${esc(nameCol.label)}" oninput="updateAsset(${ri},'name',this.value)">
+        <button class="removebtn" onclick="delAsset(${ri})" title="Datenbestand löschen">×</button></div>
+      <div class="asset-fields">${fields}</div>
+    </div>`;
+  }).join('');
+}
+function raciTable(o){
+  if(!o.data.e1.raci.length) return `<div class="note">Noch keine Einträge.</div>`;
+  const roles=M.e1.raci.roles;
+  return `<div class="tbl-scroll"><table><thead><tr><th>Datenbestand</th>${roles.map(r=>`<th>${r}</th>`).join('')}<th>Status</th><th></th></tr></thead><tbody>
+    ${o.data.e1.raci.map((row,ri)=>`<tr><td>${assetSelect(o,row.assetId||'',`updateRaci(${ri},'assetId',this.value)`)}</td>
+      ${roles.map(r=>`<td><input value="${esc(row[r]||'')}" placeholder="Name/Rolle" oninput="updateRaci(${ri},'${r}',this.value)"></td>`).join('')}
+      <td>${selectInput(['formal verankert','faktisch gelebt','beides','unklar'],row.status||'',`updateRaci(${ri},'status',this.value)`)}</td>
+      <td><button class="removebtn" onclick="delRaci(${ri})">×</button></td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+function processTable(o){
+  const cols=M.e1.processInventory.columns;
+  if(!o.data.e1.processes.length) return `<div class="note">Noch keine Prozesse erfasst.</div>`;
+  return `<div class="tbl-scroll"><table><thead><tr>${cols.map(c=>`<th>${esc(c.label)}</th>`).join('')}<th>Verknüpfte Datenbestände</th><th></th></tr></thead><tbody>
+    ${o.data.e1.processes.map((row,ri)=>`<tr>${cols.map(c=>`<td>${cellInput(c,row[c.key]||'',`updateProcess(${ri},'${c.key}',this.value)`)}</td>`).join('')}
+      <td style="min-width:200px">${assetChips(o,row.assets,`toggleProcessAsset(${ri},`)}</td>
+      <td><button class="removebtn" onclick="delProcess(${ri})">×</button></td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+function cellInput(c,val,handler){
+  if(c.type==='select') return selectInput(c.options,val,handler);
+  if(c.type==='textarea') return `<textarea rows="2" style="min-height:0" oninput="${handler}">${esc(val)}</textarea>`;
+  return `<input value="${esc(val)}" oninput="${handler}">`;
+}
+function selectInput(opts,val,handler){
+  return `<select onchange="${handler}"><option value="">–</option>${(opts||[]).map(o=>`<option ${o===val?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+}
+/* Verknüpfung: Auswahl eines Datenbestands (per stabiler _id) */
+function assetSelect(o,val,handler){
+  const opts=(o.data.e1.assets||[]).map(a=>`<option value="${a._id}" ${a._id===val?'selected':''}>${esc(a.name||'(unbenannt)')}</option>`).join('');
+  if(!opts) return `<span class="note">– erst Datenbestände anlegen –</span>`;
+  return `<select onchange="${handler}"><option value="">– Datenbestand wählen –</option>${opts}</select>`;
+}
+/* Verknüpfung: mehrere Datenbestände als an-/abwählbare Chips.
+   handlerPrefix endet mit offener Klammer + Komma, z.B. "toggleProcessAsset(2," */
+function assetChips(o,selected,handlerPrefix){
+  if(!(o.data.e1.assets||[]).length) return `<span class="note">– erst Datenbestände anlegen –</span>`;
+  selected=selected||[];
+  return o.data.e1.assets.map(a=>{const on=selected.includes(a._id);
+    return `<span class="chip" style="cursor:pointer;margin:2px;${on?'background:var(--red-800);color:#fff;border-color:var(--red-800)':''}" onclick="${handlerPrefix}'${a._id}')">${on?'✓ ':''}${esc(a.name||'(unbenannt)')}</span>`;}).join('');
+}
+
+/* E2 — Strategie */
+function stepE2(o){
+  let h=levelIntro('E2');
+  const prompts=M.e2.prompts.filter(p=>blockVisible(o.depth,p.minDepth));
+  h+=`<div class="card pad">`;
+  prompts.forEach(p=>{
+    h+=`<div class="fieldrow"><label class="lab">${esc(p.label)} <span class="hint">${esc(p.frage)}</span></label>
+      ${p.template?`<div class="note" style="margin-bottom:6px">Vorschlag: „${esc(p.template)}"</div>`:''}
+      <textarea oninput="updateE2('${p.id}',this.value)" ${p.id==='vision'?'style="min-height:48px"':''}>${esc(o.data.e2[p.id]||'')}</textarea></div>`;
+  });
+  h+=`</div>`;
+  return h;
+}
+
+/* E3 — Dimensionen mit Self-Assessment */
+function stepE3(o){
+  let h=levelIntro('E3')+sugPanel('e3');
+  M.dimensions.forEach((d,di)=>{
+    const e=o.data.e3[d.id]||(o.data.e3[d.id]={answers:{},todayOverride:null,target:null,levers:'',hurdles:''});
+    const today=dimToday(o,d);
+    h+=`<div class="dimhd"><span class="dch" style="background:${dimColor(di)}"></span><h3>${d.id} · ${esc(d.name)}</h3></div>
+      <div class="note" style="margin:-4px 0 8px">${esc(d.umfasst)}</div>`;
+    h+=`<div class="card pad" style="margin-bottom:18px">`;
+    // Fragen
+    d.assessmentQuestions.forEach((q,qi)=>{
+      const sel=e.answers[qi];
+      h+=`<div class="qcard"><div class="q">${qi+1}. ${esc(q.q)}</div>
+        <div class="scale">${[1,2,3,4,5].map(n=>`<button class="${sel===n?'sel':''}" onclick="setAnswer('${d.id}',${qi},${n})">${n}</button>`).join('')}</div>
+        <div class="anchors"><span>1 – ${esc(q.anchors['1'])}</span><span>3 – ${esc(q.anchors['3'])}</span><span>5 – ${esc(q.anchors['5'])}</span></div></div>`;
+    });
+    // Ergebnis
+    h+=`<div class="maturity-out">
+      <div><div class="note">Errechneter Reifegrad heute</div><span class="mlevel">${today!=null?today:'–'}</span></div>
+      <div><div class="note">Stufe</div><b>${today!=null?Math.round(today)+' · '+stageName(today):'–'}</b></div>
+      <div style="flex:1"></div>
+      <div><div class="note">manuell überschreiben</div>
+        ${selectInput(['1','2','3','4','5'], e.todayOverride!=null?String(e.todayOverride):'', `setOverride('${d.id}',this.value)`)}</div>
+    </div>`;
+    // Ziel
+    h+=`<div class="fieldrow"><label class="lab">Zielzustand in 18 Monaten: <b style="color:var(--red-800)">${e.target!=null?e.target+' · '+stageName(e.target):'–'}</b></label>
+      <div class="slider-row"><span class="note">1</span><input type="range" min="1" max="5" step="1" value="${e.target!=null?e.target:Math.max(1,Math.round(today||1))}" oninput="setTarget('${d.id}',this.value)"><span class="note">5</span></div></div>`;
+    h+=`<div class="twocol">
+      <div class="fieldrow"><label class="lab">2–3 wichtigste Hebel</label><textarea oninput="setE3('${d.id}','levers',this.value)">${esc(e.levers||'')}</textarea></div>
+      <div class="fieldrow"><label class="lab">2–3 größte Hürden</label><textarea oninput="setE3('${d.id}','hurdles',this.value)">${esc(e.hurdles||'')}</textarea></div>
+    </div></div>`;
+  });
+  return h;
+}
+
+/* E4 — Maßnahmen */
+function stepE4(o){
+  let h=levelIntro('E4')+sugPanel('e4');
+  const fields=M.e4.fields;
+  h+=`<div class="card pad">`;
+  if(!o.data.e4.measures.length) h+=`<div class="note" style="margin-bottom:10px">Noch keine Maßnahmen erfasst.</div>`;
+  o.data.e4.measures.forEach((m,mi)=>{
+    h+=`<div class="qcard"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>Maßnahme ${mi+1}</b><button class="removebtn" onclick="delMeasure(${mi})">×</button></div>
+      <div class="grid" style="grid-template-columns:1fr 1fr">`;
+    fields.forEach(f=>{
+      let inp;
+      if(f.type==='dimref') inp=selectInput(M.dimensions.map(d=>d.id+' '+d.name), m[f.key]||'', `updateMeasure(${mi},'${f.key}',this.value)`);
+      else if(f.type==='select') inp=selectInput(f.options, m[f.key]||'', `updateMeasure(${mi},'${f.key}',this.value)`);
+      else inp=`<input value="${esc(m[f.key]||'')}" oninput="updateMeasure(${mi},'${f.key}',this.value)">`;
+      h+=`<div class="fieldrow" style="margin-bottom:10px"><label class="lab" style="font-size:13px">${esc(f.label)}</label>${inp}</div>`;
+    });
+    h+=`</div></div>`;
+  });
+  h+=`<button class="btn ghost sm" onclick="addMeasure()">+ Maßnahme</button></div>`;
+  return h;
+}
+
+/* E5 — Brücke */
+function stepE5(o){
+  let h=levelIntro('E5')+sugPanel('e5');
+  h+=`<div class="card pad" style="margin-bottom:16px">`;
+  M.e5.questions.forEach((q,qi)=>{
+    h+=`<div class="fieldrow"><label class="lab">${qi+1}. ${esc(q)}</label>
+      <textarea oninput="setE5(${qi},this.value)">${esc((o.data.e5.answers||{})[qi]||'')}</textarea></div>`;
+  });
+  h+=`</div>`;
+  // Maßnahmen als Kandidaten markieren
+  h+=`<div class="card pad"><h3 style="margin-bottom:4px">Maßnahmen-Kandidaten für den gemeinsamen Plan</h3>
+    <div class="note" style="margin-bottom:12px">Markieren Sie Maßnahmen, die in die Phase-2-Synthese der Data-Stewards-Runde einfließen sollen.</div>`;
+  if(!o.data.e4.measures.length) h+=`<div class="note">Legen Sie zuerst Maßnahmen in Ebene 4 an.</div>`;
+  else o.data.e4.measures.forEach((m,mi)=>{
+    const on=o.data.e5.candidates.includes(mi);
+    h+=`<label style="display:flex;align-items:center;gap:10px;padding:7px 0;cursor:pointer">
+      <input type="checkbox" ${on?'checked':''} onchange="toggleCandidate(${mi})">
+      <span>${esc(m.titel||'(ohne Titel)')} ${m.typ?`<span class="chip">${esc(m.typ)}</span>`:''}</span></label>`;
+  });
+  h+=`</div>`;
+  return h;
+}
+
+/* ----- Visualisierung ----- */
+function viewViz(){
+  const o=currentOrg(); const dims=M.dimensions;
+  return `<div class="pagehd"><h2>Visualisierung · ${esc(o.name)}</h2>
+    <div class="sub">Reifegradspinne und Maßnahmen-Roadmap – führungstauglich aufbereitet.</div></div>
+  <div class="viz-grid">
+    <div class="card pad">
+      <h3 style="margin-bottom:6px">Reifegradspinne</h3><div class="note" style="margin-bottom:8px">heute vs. Ziel in 18 Monaten</div>
+      ${spiderSVG([{label:'heute',color:'#DC0000',values:dims.map(d=>dimToday(o,d))},{label:'Ziel',color:'#28788F',values:dims.map(d=>dimTarget(o,d)),dashed:true}], dims.map(d=>d.id))}
+      <div class="legend"><span><i style="background:#DC0000"></i>heute</span><span><i style="background:#28788F"></i>Ziel</span></div>
+    </div>
+    <div class="card pad">
+      <h3 style="margin-bottom:12px">Reifegrad je Dimension</h3>
+      ${dims.map((d,di)=>{const t=dimToday(o,d),tg=dimTarget(o,d);return `
+        <div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><b>${d.id} ${esc(d.name)}</b><span class="note">${t!=null?t:'–'}${tg!=null?' → '+tg:''}</span></div>
+        <div class="bar"><i style="width:${(t||0)/5*100}%;background:${dimColor(di)}"></i></div></div>`;}).join('')}
+    </div>
+  </div>
+  <div class="card pad" style="margin-top:20px">
+    <h3 style="margin-bottom:12px">Maßnahmen-Roadmap</h3>
+    ${o.data.e4.measures.length?`<div class="tbl-scroll"><table><thead><tr><th>Maßnahme</th><th>Dimension</th><th>Zeitraum</th><th>Typ</th><th>Kandidat</th></tr></thead><tbody>
+      ${o.data.e4.measures.map((m,mi)=>`<tr><td><b>${esc(m.titel||'–')}</b><br><span class="note">${esc(m.beschreibung||'')}</span></td>
+        <td>${esc(m.dimension||'–')}</td><td>${esc(m.zeitraum||'–')}</td><td>${m.typ?`<span class="chip">${esc(m.typ)}</span>`:'–'}</td>
+        <td>${o.data.e5.candidates.includes(mi)?'<span class="badge ok">★ gemeinsam</span>':'–'}</td></tr>`).join('')}
+    </tbody></table></div>`:'<div class="note">Noch keine Maßnahmen erfasst.</div>'}
+  </div>`;
+}
+
+/* ----- Aggregation über Organisationen ----- */
+function viewAggregate(){
+  const dims=M.dimensions;
+  const orgs=S.orgs;
+  if(!orgs.length) return `<div class="pagehd"><h2>Aggregation</h2></div>${emptyState()}`;
+  // Mittelwert + Spannweite je Dimension (aggregiert, anonym)
+  const agg=dims.map(d=>{
+    const vals=orgs.map(o=>dimToday(o,d)).filter(v=>v!=null);
+    if(!vals.length) return {avg:null,min:null,max:null,n:0};
+    return {avg:+(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(2),min:Math.min(...vals),max:Math.max(...vals),n:vals.length};
+  });
+  const allMeasures=orgs.reduce((s,o)=>s+o.data.e4.measures.length,0);
+  const allCands=orgs.reduce((s,o)=>s+o.data.e5.candidates.length,0);
+  return `<div class="pagehd"><h2>Aggregiertes Gesamtbild</h2>
+    <div class="sub">Zusammenführung über ${orgs.length} Organisationen – <b>aggregiert und anonymisiert</b>. Kein Benchmarking, keine Bewertung einzelner Organisationen.</div></div>
+  <div class="kpi">
+    <div class="card"><div class="v">${orgs.length}</div><div class="l">Organisationen</div></div>
+    <div class="card"><div class="v">${allMeasures}</div><div class="l">Maßnahmen gesamt</div></div>
+    <div class="card"><div class="v">${allCands}</div><div class="l">Kandidaten gem. Plan</div></div>
+  </div>
+  <div class="viz-grid">
+    <div class="card pad"><h3 style="margin-bottom:6px">Aggregierte Gesamtspinne</h3>
+      <div class="note" style="margin-bottom:8px">Mittelwert über alle Organisationen je Dimension</div>
+      ${spiderSVG([{label:'Ø',color:'#DC0000',values:agg.map(a=>a.avg)}], dims.map(d=>d.id))}
+    </div>
+    <div class="card pad"><h3 style="margin-bottom:12px">Reifegrad je Dimension (Ø &amp; Spannweite)</h3>
+      ${dims.map((d,di)=>{const a=agg[di];return `
+        <div style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><b>${d.id} ${esc(d.name)}</b><span class="note">Ø ${a.avg!=null?a.avg:'–'}${a.n?` · Spanne ${a.min}–${a.max}`:''}</span></div>
+        <div class="bar" style="position:relative">${a.avg!=null?`<i style="width:${a.avg/5*100}%;background:${dimColor(di)}"></i>
+          <span style="position:absolute;top:-3px;height:15px;border-left:2px solid var(--n-700);left:${a.min/5*100}%"></span>
+          <span style="position:absolute;top:-3px;height:15px;border-left:2px solid var(--n-700);left:${a.max/5*100}%"></span>`:''}</div></div>`;}).join('')}
+    </div>
+  </div>
+  <div class="card pad" style="margin-top:20px">
+    <h3 style="margin-bottom:6px">Drei Schichten der Synthese</h3>
+    <div class="note" style="margin-bottom:14px">Hypothesen-Grundlage für den Synthese-Workshop (Phase 2) – gemeinsam in der Runde zu prüfen.</div>
+    <div class="twocol" style="grid-template-columns:1fr 1fr 1fr">
+      <div><b style="color:var(--green-800)">Gemeinsamer Kern</b><p class="note">Dimensionen mit ähnlichem Niveau: ${synthCore(agg,dims)}</p></div>
+      <div><b style="color:var(--blue-800)">Best Practices</b><p class="note">Höchste Reife: ${synthBest(agg,dims)}</p></div>
+      <div><b style="color:var(--red-800)">Blinde Flecken</b><p class="note">Niedrigste Reife über alle: ${synthBlind(agg,dims)}</p></div>
+    </div>
+  </div>
+  <div class="note" style="margin-top:16px">Einzelne Organisationen werden hier bewusst nicht namentlich gegenübergestellt – im Sinne der Methodik (kein Benchmarking, keine Exponierung).</div>`;
+}
+function synthCore(agg,dims){ const v=agg.map((a,i)=>({i,r:a.max!=null?a.max-a.min:9})).filter(x=>x.r<=1).map(x=>dims[x.i].id); return v.length?v.join(', '):'–'; }
+function synthBest(agg,dims){ let best=-1,bi=null; agg.forEach((a,i)=>{if(a.avg!=null&&a.avg>best){best=a.avg;bi=i;}}); return bi!=null?dims[bi].id+' '+dims[bi].name+' (Ø '+best+')':'–'; }
+function synthBlind(agg,dims){ let lo=99,li=null; agg.forEach((a,i)=>{if(a.avg!=null&&a.avg<lo){lo=a.avg;li=i;}}); return li!=null?dims[li].id+' '+dims[li].name+' (Ø '+lo+')':'–'; }
+
+/* ----- SVG Spider/Radar ----- */
+function spiderSVG(series, labels){
+  const n=labels.length, cx=170, cy=160, R=110, size=340;
+  const ring=(r)=>{let p='';for(let i=0;i<n;i++){const a=-Math.PI/2+i*2*Math.PI/n;const x=cx+r*Math.cos(a),y=cy+r*Math.sin(a);p+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)+' ';}return p+'Z';};
+  let g='';
+  // grid rings (levels 1..5)
+  for(let lv=1;lv<=5;lv++){ g+=`<path d="${ring(R*lv/5)}" fill="none" stroke="#E0E0E0" stroke-width="1"/>`; }
+  // axes + labels
+  for(let i=0;i<n;i++){ const a=-Math.PI/2+i*2*Math.PI/n; const x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);
+    g+=`<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#E0E0E0"/>`;
+    const lx=cx+(R+20)*Math.cos(a),ly=cy+(R+20)*Math.sin(a);
+    const anchor=Math.abs(Math.cos(a))<0.3?'middle':(Math.cos(a)>0?'start':'end');
+    g+=`<text x="${lx.toFixed(1)}" y="${(ly+4).toFixed(1)}" font-size="12" font-weight="700" fill="#4A4A4A" text-anchor="${anchor}">${esc(labels[i])}</text>`;
+  }
+  series.forEach(s=>{
+    let p='',pts=[];
+    for(let i=0;i<n;i++){ const v=s.values[i]; const r=(v!=null?v:0)/5*R; const a=-Math.PI/2+i*2*Math.PI/n;
+      const x=cx+r*Math.cos(a),y=cy+r*Math.sin(a); pts.push([x,y]); p+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)+' '; }
+    p+='Z';
+    g+=`<path d="${p}" fill="${s.color}22" stroke="${s.color}" stroke-width="2.5" ${s.dashed?'stroke-dasharray="5 4"':''}/>`;
+    pts.forEach(pt=>{g+=`<circle cx="${pt[0].toFixed(1)}" cy="${pt[1].toFixed(1)}" r="3" fill="${s.color}"/>`;});
+  });
+  return `<svg viewBox="0 0 ${size} ${size-10}" style="width:100%;max-width:360px;display:block;margin:0 auto">${g}</svg>`;
+}
+
+/* ----- Konfiguration / Admin (Erweiterbarkeit sichtbar) ----- */
+function viewAdmin(){
+  const o=currentOrg();
+  let h=`<div class="pagehd"><h2>Konfiguration</h2>
+    <div class="sub">Die Methodik ist <b>jederzeit erweiterbar</b>: Dimensionen, Fragen und Ebenen werden hier verwaltet. Änderungen wirken sofort im Wizard – bestehende Organisationsdaten bleiben erhalten (Vorwärtskompatibilität).</div></div>`;
+
+  // Org-Verwaltung
+  h+=`<div class="card pad" style="margin-bottom:18px"><h3 style="margin-bottom:10px">Organisationen &amp; Erhebungstiefe</h3>`;
+  if(!S.orgs.length) h+=`<div class="note">Keine Organisationen.</div>`;
+  S.orgs.forEach(org=>{
+    h+=`<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--n-100)">
+      <b style="flex:1">${esc(org.name)} ${org.demo?'<span class="badge">Demo</span>':''}</b>
+      <span class="note">Tiefe:</span>
+      ${selectInput(M.depthProfiles.map(p=>p.name), (M.depthProfiles.find(p=>p.id===org.depth)||{}).name||'', `setOrgDepth('${org.id}',this.value)`)}
+      <button class="removebtn" onclick="delOrg('${org.id}')" title="Organisation löschen">×</button></div>`;
+  });
+  h+=`<div class="addrow" style="margin-top:14px"><div><label class="lab" style="font-size:13px">Neue Organisation</label><input id="newOrgName" placeholder="Name der Organisation"></div>
+    <div style="flex:0"><button class="btn primary" onclick="addOrgFromAdmin()">+ Anlegen</button></div></div>`;
+  h+=`<div class="note" style="margin-top:8px">Tiefenprofile: ${M.depthProfiles.map(p=>`<b>${p.name}</b> – ${esc(p.description)}`).join(' · ')}</div></div>`;
+
+  // Dimensionen verwalten
+  h+=`<div class="card pad" style="margin-bottom:18px"><h3 style="margin-bottom:4px">Dimensionen (${M.dimensions.length})</h3>
+    <div class="note" style="margin-bottom:12px">Neue Dimensionen erscheinen automatisch in Self-Assessment, Spinne und Aggregation.</div>`;
+  M.dimensions.forEach((d,di)=>{
+    h+=`<details class="cfg"><summary><span class="dch" style="width:12px;height:12px;border-radius:3px;background:${dimColor(di)}"></span>${d.id} · ${esc(d.name)} <span class="note" style="font-weight:400">(${d.assessmentQuestions.length} Fragen)</span></summary>
+      <div class="body"><div class="note" style="margin-bottom:8px">${esc(d.umfasst)}</div>
+      <ul style="margin:0 0 10px;padding-left:18px;font-size:13px">${d.assessmentQuestions.map((q,qi)=>`<li>${esc(q.q)} <button class="removebtn" style="font-size:13px" onclick="delQuestion(${di},${qi})">×</button></li>`).join('')}</ul>
+      <div class="addrow"><div><input id="nq_${di}" placeholder="Neue Assessment-Frage hinzufügen…"></div><div style="flex:0"><button class="btn ghost sm" onclick="addQuestion(${di})">+ Frage</button></div></div>
+      ${d.custom?`<div style="margin-top:10px"><button class="btn danger sm" onclick="delDimension(${di})">Dimension löschen</button></div>`:'<div class="note" style="margin-top:8px">Standard-Dimension (aus Arbeitspapier) – nicht löschbar, aber erweiterbar.</div>'}
+      </div></details>`;
+  });
+  h+=`<div class="divider"></div><h4 style="margin-bottom:10px">Neue Dimension hinzufügen</h4>
+    <div class="addrow"><div><label class="lab" style="font-size:13px">Kürzel</label><input id="ndId" placeholder="z.B. D7"></div>
+    <div style="flex:2"><label class="lab" style="font-size:13px">Name</label><input id="ndName" placeholder="z.B. Data Ethics"></div></div>
+    <div class="fieldrow" style="margin-top:10px"><label class="lab" style="font-size:13px">Beschreibung („umfasst")</label><input id="ndDesc" placeholder="Was umfasst diese Dimension?"></div>
+    <button class="btn primary sm" onclick="addDimension()">+ Dimension anlegen</button></div>`;
+
+  // Asset-Register-Attribute (erweiterbar)
+  const acols=M.e1.assetRegister.columns;
+  const aOrgName=o?esc(o.name):null;
+  h+=`<div class="card pad" style="margin-bottom:18px"><h3 style="margin-bottom:4px">Asset-Register-Attribute · Katalog (${acols.length})</h3>
+    <div class="note" style="margin-bottom:12px"><b>Kern-Attribute</b> gelten verbindlich für alle Organisationen (sichert die Vergleichbarkeit). <b>Optionale</b> Attribute stammen aus dem gemeinsamen Katalog und werden je Organisation an-/abgewählt. Die Häkchen gelten für die aktuell gewählte Organisation${aOrgName?`: <b>${aOrgName}</b> (oben umschaltbar)`:' – derzeit keine gewählt'}.</div>
+    <div class="tbl-scroll"><table><thead><tr><th>Attribut</th><th>Art</th><th>Aktiv${aOrgName?' · '+aOrgName:''}</th><th>Typ</th><th>Auswahlwerte</th><th>ab Tiefe</th><th></th></tr></thead><tbody>
+    ${acols.map((c,ci)=>{
+      const core=c.core||c.key==='name';
+      const activeCell = core ? '<span class="badge ok">immer</span>' : (o?`<input type="checkbox" ${isAttrActive(o,c)?'checked':''} onchange="toggleAssetAttr('${c.key}')">`:'<span class="note">–</span>');
+      return `<tr><td><b>${esc(c.label)}</b></td><td>${core?'<span class="badge red">Kern</span>':'<span class="chip">optional</span>'}</td><td>${activeCell}</td><td>${c.type}</td><td class="note">${(c.options||[]).join(', ')||'–'}</td><td>${(c.minDepth||'minimal')}</td>
+      <td>${c.key==='name'?'<span class="note">fix</span>':`<button class="removebtn" onclick="delAssetColumn(${ci})">×</button>`}</td></tr>`;}).join('')}
+    </tbody></table></div>
+    <div class="divider"></div><h4 style="margin-bottom:10px">Neues Attribut hinzufügen</h4>
+    <div class="addrow"><div><label class="lab" style="font-size:13px">Bezeichnung</label><input id="acLabel" placeholder="z.B. Datenverantwortlicher Bereich"></div>
+      <div style="flex:0;min-width:150px"><label class="lab" style="font-size:13px">Typ</label>${selectInput(['text','textarea','select'],'text','window._acType=this.value')}</div>
+      <div style="flex:0;min-width:150px"><label class="lab" style="font-size:13px">ab Tiefe</label>${selectInput(['minimal','mittel','vollstaendig'],'minimal','window._acDepth=this.value')}</div></div>
+    <div class="fieldrow" style="margin-top:10px"><label class="lab" style="font-size:13px">Auswahlwerte (nur bei Typ „select", durch Komma getrennt)</label><input id="acOptions" placeholder="z.B. intern, extern, Partner"></div>
+    <button class="btn primary sm" onclick="addAssetColumn()">+ Attribut anlegen</button>
+    <div class="note" style="margin-top:8px">Beispiel aus der Tiroler Bedarfserhebung: „Art der Datenquelle", „Schnittstellen", „Qualitätssicherung" sind bereits als Standard-Attribute enthalten.</div></div>`;
+
+  // Daten-Export/Import + Reset
+  h+=`<div class="card pad"><h3 style="margin-bottom:10px">Daten &amp; Methodik</h3>
+    <div class="toolbar">
+      <button class="btn ghost" onclick="exportJSON()">⭳ Export (JSON)</button>
+      <label class="btn ghost" style="cursor:pointer">⭱ Import (JSON)<input type="file" accept="application/json" style="display:none" onchange="importJSON(this)"></label>
+      <button class="btn ghost" onclick="exportCSV()">⭳ Aggregat als CSV</button>
+      <div class="spacer"></div>
+      ${S.orgs.some(o=>o.demo)?`<button class="btn danger" onclick="clearDemo()">Demodaten entfernen</button>`:''}
+      <button class="btn danger" onclick="resetMethodology()">Methodik auf Standard zurücksetzen</button>
+    </div>
+    <div class="note">Methodik-Version: <b>${esc(M.meta.version)}</b> · Stand ${esc(M.meta.stand)}. Alle Daten liegen ausschließlich lokal im Browser (localStorage). Export/Import ermöglicht das Zusammenführen mehrerer Organisationen für die Synthese.</div>
+  </div>`;
+  return h;
+}
+
+/* ---------- 5. AKTIONEN (mutieren State, speichern, rendern) ---------- */
+function commit(){ save(); render(); }
+function openNewOrg(){
+  const name=prompt('Name der Organisation:'); if(!name) return;
+  const o=newOrg(name.trim(),'mittel'); S.orgs.push(o); S.currentOrgId=o.id; S.view='erhebung'; S.step='E1'; commit(); toast('Organisation angelegt');
+}
+function addOrgFromAdmin(){
+  const el=document.getElementById('newOrgName'); const name=(el.value||'').trim(); if(!name){toast('Bitte Namen eingeben');return;}
+  const o=newOrg(name,'mittel'); S.orgs.push(o); if(!S.currentOrgId)S.currentOrgId=o.id; commit(); toast('Organisation angelegt');
+}
+function delOrg(id){ if(!confirm('Organisation wirklich löschen?'))return; S.orgs=S.orgs.filter(o=>o.id!==id); if(S.currentOrgId===id)S.currentOrgId=S.orgs[0]?.id||null; commit(); }
+function setOrgDepth(id,name){ const p=M.depthProfiles.find(p=>p.name===name); const o=S.orgs.find(o=>o.id===id); if(o&&p){o.depth=p.id;commit();} }
+
+// E1 assets
+function addAsset(){ currentOrg().data.e1.assets.push({_id:uid()}); commit(); }
+function updateAsset(i,k,v){ currentOrg().data.e1.assets[i][k]=v; save(); }
+function delAsset(i){ currentOrg().data.e1.assets.splice(i,1); commit(); }
+function addRaci(){ currentOrg().data.e1.raci.push({}); commit(); }
+function updateRaci(i,k,v){ currentOrg().data.e1.raci[i][k]=v; save(); }
+function delRaci(i){ currentOrg().data.e1.raci.splice(i,1); commit(); }
+function addProcess(){ currentOrg().data.e1.processes.push({assets:[]}); commit(); }
+function updateProcess(i,k,v){ currentOrg().data.e1.processes[i][k]=v; save(); }
+function delProcess(i){ currentOrg().data.e1.processes.splice(i,1); commit(); }
+function toggleProcessAsset(i,aid){ const p=currentOrg().data.e1.processes[i]; if(!p.assets)p.assets=[]; const ix=p.assets.indexOf(aid); if(ix>=0)p.assets.splice(ix,1); else p.assets.push(aid); commit(); }
+// E2
+function updateE2(id,v){ currentOrg().data.e2[id]=v; save(); }
+// E3
+function ensureE3(did){ const o=currentOrg(); if(!o.data.e3[did])o.data.e3[did]={answers:{},todayOverride:null,target:null,levers:'',hurdles:''}; return o.data.e3[did]; }
+function setAnswer(did,qi,n){ const e=ensureE3(did); e.answers[qi]=(e.answers[qi]===n?undefined:n); save(); render(); }
+function setOverride(did,v){ const e=ensureE3(did); e.todayOverride=v===''?null:+v; save(); render(); }
+function setTarget(did,v){ const e=ensureE3(did); e.target=+v; save(); render(); }
+function setE3(did,k,v){ ensureE3(did)[k]=v; save(); }
+// E4
+function addMeasure(){ currentOrg().data.e4.measures.push({}); commit(); }
+function updateMeasure(i,k,v){ currentOrg().data.e4.measures[i][k]=v; save(); }
+function delMeasure(i){ const o=currentOrg(); o.data.e4.measures.splice(i,1); o.data.e5.candidates=o.data.e5.candidates.filter(c=>c!==i).map(c=>c>i?c-1:c); commit(); }
+// E5
+function setE5(qi,v){ const o=currentOrg(); o.data.e5.answers[qi]=v; save(); }
+function toggleCandidate(mi){ const o=currentOrg(); const a=o.data.e5.candidates; const ix=a.indexOf(mi); if(ix>=0)a.splice(ix,1); else a.push(mi); commit(); }
+
+// Admin: Dimensionen/Fragen
+function addQuestion(di){ const el=document.getElementById('nq_'+di); const q=(el.value||'').trim(); if(!q){toast('Frage eingeben');return;}
+  M.dimensions[di].assessmentQuestions.push({q:q,anchors:{"1":"trifft nicht zu","3":"teilweise","5":"voll erfüllt"}}); commit(); toast('Frage hinzugefügt'); }
+function delQuestion(di,qi){ if(M.dimensions[di].assessmentQuestions.length<=1){toast('Mindestens eine Frage nötig');return;} M.dimensions[di].assessmentQuestions.splice(qi,1); commit(); }
+function addDimension(){
+  const id=(document.getElementById('ndId').value||'').trim(); const name=(document.getElementById('ndName').value||'').trim(); const desc=(document.getElementById('ndDesc').value||'').trim();
+  if(!id||!name){toast('Kürzel und Name nötig');return;}
+  if(M.dimensions.find(d=>d.id===id)){toast('Kürzel bereits vergeben');return;}
+  M.dimensions.push({id,name,umfasst:desc||'(noch zu beschreiben)',leitfragen:[],custom:true,
+    maturityDescriptors:["Stufe 1","Stufe 2","Stufe 3","Stufe 4","Stufe 5"],
+    assessmentQuestions:[{q:'Erste Frage zu '+name+'?',anchors:{"1":"trifft nicht zu","3":"teilweise","5":"voll erfüllt"}}]});
+  commit(); toast('Dimension '+id+' angelegt');
+}
+function delDimension(di){ if(!confirm('Dimension löschen? Erfasste Antworten dazu gehen verloren.'))return;
+  const id=M.dimensions[di].id; M.dimensions.splice(di,1); S.orgs.forEach(o=>{delete o.data.e3[id];}); commit(); }
+function resetMethodology(){ if(!confirm('Methodik auf den Auslieferungsstand zurücksetzen? Organisationsdaten bleiben erhalten.'))return; M=structuredClone(DEFAULT_METHODOLOGY); commit(); toast('Methodik zurückgesetzt'); }
+
+// Asset-Register-Attribute (Spalten) verwalten
+function slugKey(label){ let s=label.toLowerCase().replace(/[äöüß]/g,m=>({'ä':'ae','ö':'oe','ü':'ue','ß':'ss'}[m])).replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,''); if(!s)s='attr'; let k=s,i=2; const keys=M.e1.assetRegister.columns.map(c=>c.key); while(keys.includes(k)){k=s+'_'+i++;} return k; }
+function addAssetColumn(){
+  const label=(document.getElementById('acLabel').value||'').trim();
+  const type=window._acType||'text'; const depth=window._acDepth||'minimal';
+  if(!label){toast('Bezeichnung nötig');return;}
+  const col={key:slugKey(label),label,type}; if(depth!=='minimal')col.minDepth=depth;
+  if(type==='select'){ col.options=(document.getElementById('acOptions').value||'').split(',').map(s=>s.trim()).filter(Boolean); if(!col.options.length){toast('Bitte Auswahlwerte angeben');return;} }
+  M.e1.assetRegister.columns.push(col);
+  // neues Attribut ist optional; für die aktuell gewählte Organisation gleich aktivieren
+  const o=currentOrg(); if(o){ o.attributes=o.attributes||{}; o.attributes.assetRegister=o.attributes.assetRegister||{active:[]}; o.attributes.assetRegister.active.push(col.key); }
+  commit(); toast('Attribut „'+label+'" angelegt');
+}
+function delAssetColumn(ci){ const c=M.e1.assetRegister.columns[ci]; if(c.key==='name'){toast('Identifikator nicht löschbar');return;} if(!confirm('Attribut „'+c.label+'" entfernen? Bereits erfasste Werte dazu werden ausgeblendet (bleiben in den Daten erhalten).'))return; M.e1.assetRegister.columns.splice(ci,1); commit(); }
+
+/* ---------- 6. EXPORT / IMPORT ---------- */
+function exportJSON(){ download('data-excellence-export.json', JSON.stringify({methodology:M,state:S},null,2)); }
+function importJSON(input){ const f=input.files[0]; if(!f)return; const r=new FileReader();
+  r.onload=()=>{ try{ const o=JSON.parse(r.result); if(o.methodology)M=o.methodology; if(o.state)S=o.state; commit(); toast('Import erfolgreich'); }catch(e){ alert('Ungültige Datei: '+e.message);} }; r.readAsText(f); }
+function exportCSV(){
+  const dims=M.dimensions; let rows=[['Dimension','Mittelwert_heute','Min','Max','n_Organisationen']];
+  dims.forEach(d=>{ const vals=S.orgs.map(o=>dimToday(o,d)).filter(v=>v!=null);
+    rows.push([d.id+' '+d.name, vals.length?(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(2):'', vals.length?Math.min(...vals):'', vals.length?Math.max(...vals):'', vals.length]); });
+  download('aggregat.csv', rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(';')).join('\n'));
+}
+function download(name,content){ const b=new Blob([content],{type:'text/plain;charset=utf-8'}); const u=URL.createObjectURL(b);
+  const a=document.createElement('a'); a.href=u; a.download=name; a.click(); URL.revokeObjectURL(u); }
+
+/* ---------- 7. UTIL ---------- */
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+let toastT=null;
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2200); }
+
+/* ---------- INIT ---------- */
+load(); render();
+</script>
+
+</body>
+</html>

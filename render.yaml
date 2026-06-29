@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: data-excellence-wizard
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: "echo 'keine Abhängigkeiten – nichts zu bauen'"
+    startCommand: "node server.js"
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true
