@@ -3,5 +3,10 @@
     "username": "martin.reichhart",
     "name": "Martin Reichhart (ÖW)",
     "hash": "scrypt$0ddee15e0c358c8078a1e178796774a0$e98cf54b9793a0df48ece2393152e817525b69827bca380699d99fe381117318"
+  },
+  {
+    "username": "josef",
+    "name": "Josef",
+    "hash": "scrypt$ddb25a2407632dcf5eb770232537dac9$4fdb3ba9d10821dfa03e3ae5e274d9730546a0119a0baa690531a9e2607ac5fe"
   }
 ]
